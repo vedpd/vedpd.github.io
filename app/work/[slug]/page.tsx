@@ -37,12 +37,12 @@ export default async function CaseStudyPage({ params }: Props) {
   return (
     <article className="shell pt-14 pb-24 md:pt-24 md:pb-32">
       <h1 className="title-xl max-w-4xl"><Copy>{study.title}</Copy></h1>
-      <p className="mt-7 max-w-[56ch] text-lg leading-relaxed text-muted md:text-xl"><Copy>{study.summary}</Copy></p>
+      <p className="mt-7 max-w-[56ch] text-lg leading-relaxed text-quiet md:text-xl"><Copy>{study.summary}</Copy></p>
 
-      <dl className="mt-12 grid gap-6 border-y border-rule py-7 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="mt-12 grid gap-6 border-y border-line py-7 sm:grid-cols-2 lg:grid-cols-4">
         {study.facts.map((fact) => (
           <div key={fact.label}>
-            <dt className="text-sm text-muted">{fact.label}</dt>
+            <dt className="text-sm text-quiet">{fact.label}</dt>
             <dd className="mt-1 leading-snug"><Copy>{fact.value}</Copy></dd>
           </div>
         ))}
@@ -59,9 +59,9 @@ export default async function CaseStudyPage({ params }: Props) {
         ))}
       </div>
 
-      <nav aria-label="Next case study" className="mt-20 border-t border-ink pt-7 md:mt-28">
-        <p className="text-muted">Next case study</p>
-        <Link href={`/work/${next.slug}/`} className="title-md mt-2 inline-block font-serif decoration-copper decoration-1 underline-offset-4 hover:underline">
+      <nav aria-label="Next case study" className="mt-20 border-t border-line-strong pt-7 md:mt-28">
+        <p className="text-quiet">Next case study</p>
+        <Link href={`/work/${next.slug}/`} className="title-md mt-2 inline-block decoration-cyan decoration-1 underline-offset-[5px] hover:underline">
           <Copy>{next.title}</Copy>
         </Link>
       </nav>

@@ -4,22 +4,18 @@ import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { countDrafts } from "@/content/draft";
 import * as profileContent from "@/content/profile";
+import * as researchContent from "@/content/research";
 import * as workContent from "@/content/work";
 import "./globals.css";
 
-const newsreader = localFont({
-  src: "./fonts/newsreader-latin.woff2",
-  weight: "200 800",
-  variable: "--font-newsreader",
-});
-const inter = localFont({
-  src: "./fonts/inter-latin.woff2",
+const geist = localFont({
+  src: "./fonts/geist-latin.woff2",
   weight: "100 900",
-  variable: "--font-inter",
+  variable: "--font-geist",
 });
 
 const { profile } = profileContent;
-const drafts = countDrafts([{ ...profileContent }, { ...workContent }]);
+const drafts = countDrafts([{ ...profileContent }, { ...researchContent }, { ...workContent }]);
 
 export const metadata: Metadata = {
   metadataBase: new URL(profile.siteUrl),
@@ -31,13 +27,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${newsreader.variable} ${inter.variable}`}>
+    <html lang="en" className={geist.variable}>
       <body>
-        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:bg-ivory focus:p-3">
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:bg-surface focus:p-3">
           Skip to content
         </a>
         {drafts > 0 && (
-          <aside aria-label="Draft status" className="bg-copper px-5 py-2 text-center text-sm text-white">
+          <aside aria-label="Draft status" className="bg-action px-5 py-2 text-center text-sm text-white">
             Draft preview: {drafts} items to fill in or approve before this can go live.
           </aside>
         )}
