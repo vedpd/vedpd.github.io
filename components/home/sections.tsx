@@ -49,7 +49,7 @@ export function WorkIndex() {
   );
 }
 
-/** Direction C: one lead case with its argument, then the others. */
+/** Direction C: one lead case with its argument, then the others in a row. */
 export function WorkFeature() {
   const [lead, ...others] = caseStudies;
   const argument = [
@@ -60,12 +60,14 @@ export function WorkFeature() {
   return (
     <section id="work" aria-labelledby="work-title" className="shell scroll-mt-6 pb-16 md:pb-24">
       <h2 id="work-title" className="title-lg">Selected work</h2>
-      <div className="mt-8 grid border-t border-line-strong lg:grid-cols-12">
-        <Link href={`/work/${lead.slug}/`} className="group py-8 lg:col-span-7 lg:border-r lg:border-line lg:pr-12">
-          <p className="text-quiet"><Copy>{lead.project}</Copy></p>
-          <h3 className="title-lg hover-line mt-3"><Copy>{lead.title}</Copy></h3>
-          <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-quiet"><Copy>{lead.summary}</Copy></p>
-          <dl className="mt-8 space-y-4">
+      <div className="mt-8 border-t border-line-strong">
+        <Link href={`/work/${lead.slug}/`} className="group grid gap-x-12 gap-y-8 py-8 md:pb-12 lg:grid-cols-2">
+          <div>
+            <p className="text-quiet"><Copy>{lead.project}</Copy></p>
+            <h3 className="title-lg hover-line mt-3"><Copy>{lead.title}</Copy></h3>
+            <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-quiet"><Copy>{lead.summary}</Copy></p>
+          </div>
+          <dl className="space-y-4">
             {argument.map((a) => (
               <div key={a.term} className="grid gap-x-6 gap-y-1 sm:grid-cols-[6rem_minmax(0,1fr)]">
                 <dt className="font-medium text-cyan">{a.term}</dt>
@@ -74,10 +76,10 @@ export function WorkFeature() {
             ))}
           </dl>
         </Link>
-        <ul className="lg:col-span-5">
-          {others.map((study, i) => (
-            <li key={study.slug} className={`border-line max-lg:border-t ${i ? "lg:border-t" : ""}`}>
-              <Link href={`/work/${study.slug}/`} className="group block py-8 lg:pl-12">
+        <ul className="grid gap-x-12 md:grid-cols-3">
+          {others.map((study) => (
+            <li key={study.slug} className="border-t border-line">
+              <Link href={`/work/${study.slug}/`} className="group block py-8">
                 <p className="text-quiet"><Copy>{study.project}</Copy></p>
                 <h3 className="title-md hover-line mt-3"><Copy>{study.title}</Copy></h3>
                 <p className="mt-3 leading-relaxed text-quiet"><Copy>{study.summary}</Copy></p>

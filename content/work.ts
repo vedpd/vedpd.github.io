@@ -99,4 +99,43 @@ export const caseStudies: CaseStudy[] = [
       "Running costs fell by about 80%, listing became 78% faster and precision reached 94%. Returns were 25% lower after launch than before.",
     ],
   },
+  {
+    slug: "paytm-postpaid-scorecard",
+    project: "Paytm A-score",
+    title: "Deciding who to lend to, at the moment they apply",
+    summary: "Two independent views of each applicant, combined into one lending decision.",
+    facts: [
+      { label: "Role", value: "Senior Technical Lead Data Scientist" },
+      { label: "Organisation", value: "Paytm" },
+      { label: "How it was measured", value: "Against the previous scorecard" },
+    ],
+    problem: [
+      "Paytm Postpaid needed to approve more good customers without taking on more bad debt, with a decision made while the customer applied.",
+    ],
+    decision: [
+      "Judge each applicant from two independent views: their credit bureau history, and their own Paytm transactions.",
+    ],
+    steps: [
+      {
+        name: "Bureau score",
+        text: "A model built on CIBIL data scores applicants with enough CIBIL history. For the rest, a second model uses Experian.",
+      },
+      { name: "Paytm score", text: "A third model scores the applicant’s Paytm transactions." },
+      {
+        name: "Ten bands each",
+        text: "Both scores are split into ten equal-sized groups, from lowest to highest risk.",
+      },
+      {
+        name: "Cross-tab",
+        text: "The two sets of bands form a grid. Each cell shows how much could be lent and how many customers would be likely to default.",
+      },
+      {
+        name: "Cutoff",
+        text: "Data science recommends where to draw the line within the company’s risk appetite. The Chief Risk Officer decides.",
+      },
+    ],
+    result: [
+      "Compared with the previous scorecard, acquisition rose 1.8% and the bad rate fell by about a tenth.",
+    ],
+  },
 ];
