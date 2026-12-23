@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #f8f6f0;
+  --color-ink: #17191e;
+  --color-muted: #565860;
+  --color-rule: #d9d5ca;
+  --color-navy: #14284b;
+  --color-copper: #9c4a22;
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-ivory font-sans text-ink antialiased; }
+  h1, h2, h3 { @apply font-serif text-balance; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 2px solid var(--color-copper); outline-offset: 4px; }
+  footer :focus-visible { outline-color: var(--color-ivory); }
+}
+
+@layer components {
+  .shell { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .title-xl { @apply text-[2.5rem] leading-[1.06] font-normal tracking-[-0.02em] sm:text-6xl lg:text-7xl; }
+  .title-lg { @apply text-3xl leading-tight font-normal tracking-[-0.01em] md:text-4xl; }
+  .title-md { @apply text-2xl leading-snug font-normal; }
+  .prose { @apply max-w-[64ch] space-y-5 text-lg leading-relaxed; }
+  .nav-link { @apply underline decoration-transparent underline-offset-4 transition-colors hover:decoration-copper; }
+  .draft-needed {
+    @apply box-decoration-clone rounded-sm border border-dashed border-copper px-1.5 font-sans text-base leading-normal tracking-normal text-copper;
+  }
+  .draft-needed::before { content: "Needed: "; font-weight: 600; }
+  .draft-proposed { @apply underline decoration-copper/60 decoration-dotted decoration-1 underline-offset-[0.18em]; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fade-in { animation: fade-in 500ms ease-out; }
+  @keyframes fade-in { from { opacity: 0; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
