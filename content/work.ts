@@ -56,20 +56,20 @@ export const caseStudies: CaseStudy[] = [
     ],
     steps: [
       {
-        name: "Product group classifier",
-        text: "A RoBERTa model places each competitor product in the right product group, so like is compared with like.",
+        name: "Category mapping",
+        text: "A RoBERTa model places each competitor product in the right category, so like is compared with like.",
       },
       {
         name: "Attribute mapper",
-        text: "An LLM matches the competitor’s attribute names to ours, such as “colour family” to “finish”.",
+        text: "An LLM matches attributes that mean the same thing but have different names across competitors.",
       },
       {
         name: "Attribute value grouper",
-        text: "An LLM brings together values that mean the same thing, such as “SS” and “stainless steel”.",
+        text: "An LLM groups similar values, so “blue”, “dark blue” and “matte blue” all become “blue”. Fewer one-off values make products easier to compare.",
       },
       {
-        name: "LLM council",
-        text: "Two models judge the mapper’s and grouper’s output. When they disagree, a domain expert decides.",
+        name: "LLM evaluation",
+        text: "The mapper and the grouper are each evaluated separately by two models. When the models disagree, a domain expert decides.",
       },
       {
         name: "Competitive overlay",
@@ -77,7 +77,7 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
     result: [
-      "On human-labelled data, accuracy rose from 70% to 90% once the council’s checks showed the team what to fix.",
+      "On human-labelled data, accuracy rose from 70% to 90% as the team fixed the errors this evaluation found.",
       "Merchants use it to compare product groups with competitors near each store, find gaps and decide which products to add next.",
     ],
   },
@@ -89,11 +89,29 @@ export const caseStudies: CaseStudy[] = [
     facts: [...role, { label: "How returns were measured", value: "Before and after launch" }],
     problem: ["Customers were returning items because the online details didn’t match the product."],
     decision: [
-      "Stop sending every image to an expensive model.",
-      "An open-source model first checks what each image contains and keeps only the relevant ones. A lightweight OpenAI model then handles those.",
+      "Stop sending every image to an expensive model. First check whether an image contains the detail we need.",
     ],
-    delivery: [
-      "The engine compares product content with the listing and corrects what doesn’t match. When it’s unsure, a person reviews the case.",
+    steps: [
+      {
+        name: "Choose the detail",
+        text: "Start with one attribute to check, such as height.",
+      },
+      {
+        name: "Read the image",
+        text: "An open-source OCR model reads the text in each product image.",
+      },
+      {
+        name: "Keep what’s relevant",
+        text: "If the image mentions height, it’s kept. If not, it’s skipped, which saves most of the cost.",
+      },
+      {
+        name: "Extract the value",
+        text: "A lightweight OpenAI model pulls out the height.",
+      },
+      {
+        name: "Compare and flag",
+        text: "The value is checked against the description page, and any mismatch is flagged. When the engine is unsure, a person reviews it.",
+      },
     ],
     result: [
       "Running costs fell by about 80%, listing became 78% faster and precision reached 94%. Returns were 25% lower after launch than before.",

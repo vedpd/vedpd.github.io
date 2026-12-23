@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { Copy } from "@/components/copy";
 import { education, impact, principles, timeline } from "@/content/profile";
-import { research } from "@/content/research";
+import { articles, medium, research } from "@/content/research";
 import { training } from "@/content/training";
 import { caseStudies } from "@/content/work";
 import { Cutoff } from "./cutoff";
-import { Portrait } from "./portrait";
 
 export function Impact() {
   return (
@@ -27,7 +26,6 @@ export function Impact() {
   );
 }
 
-/** Direction A: a plain index of case studies. */
 export function WorkIndex() {
   return (
     <section id="work" aria-labelledby="work-title" className="scroll-mt-6 bg-surface py-16 md:py-24">
@@ -49,55 +47,14 @@ export function WorkIndex() {
   );
 }
 
-/** Direction C: one lead case with its argument, then the others in a row. */
-export function WorkFeature() {
-  const [lead, ...others] = caseStudies;
-  const argument = [
-    { term: "Problem", text: lead.problem[0] },
-    { term: "Decision", text: lead.decision[0] },
-    { term: "Result", text: lead.result[0] },
-  ];
-  return (
-    <section id="work" aria-labelledby="work-title" className="shell scroll-mt-6 pb-16 md:pb-24">
-      <h2 id="work-title" className="title-lg">Selected work</h2>
-      <div className="mt-8 border-t border-line-strong">
-        <Link href={`/work/${lead.slug}/`} className="group grid gap-x-12 gap-y-8 py-8 md:pb-12 lg:grid-cols-2">
-          <div>
-            <p className="text-quiet"><Copy>{lead.project}</Copy></p>
-            <h3 className="title-lg hover-line mt-3"><Copy>{lead.title}</Copy></h3>
-            <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-quiet"><Copy>{lead.summary}</Copy></p>
-          </div>
-          <dl className="space-y-4">
-            {argument.map((a) => (
-              <div key={a.term} className="grid gap-x-6 gap-y-1 sm:grid-cols-[6rem_minmax(0,1fr)]">
-                <dt className="font-medium text-cyan">{a.term}</dt>
-                <dd><Copy>{a.text}</Copy></dd>
-              </div>
-            ))}
-          </dl>
-        </Link>
-        <ul className="grid gap-x-12 md:grid-cols-3">
-          {others.map((study) => (
-            <li key={study.slug} className="border-t border-line">
-              <Link href={`/work/${study.slug}/`} className="group block py-8">
-                <p className="text-quiet"><Copy>{study.project}</Copy></p>
-                <h3 className="title-md hover-line mt-3"><Copy>{study.title}</Copy></h3>
-                <p className="mt-3 leading-relaxed text-quiet"><Copy>{study.summary}</Copy></p>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-export function Lab({ intro }: { intro: string }) {
+export function Lab() {
   return (
     <section id="lab" aria-labelledby="lab-title" className="scroll-mt-6 pt-16 md:pt-24">
       <div className="shell pb-8">
         <h2 id="lab-title" className="title-lg">Decision Lab</h2>
-        <p className="mt-3 max-w-[60ch] text-lg leading-relaxed text-quiet">{intro}</p>
+        <p className="mt-3 max-w-[60ch] text-lg leading-relaxed text-quiet">
+          A model gives a score. Someone still has to decide where to draw the line.
+        </p>
       </div>
       <Cutoff
         heading="h3"
@@ -153,6 +110,21 @@ export function Research() {
             </li>
           ))}
         </ul>
+        <div className="border-t border-line-strong pt-6 pb-8">
+          <h3 className="title-sm">Writing</h3>
+          <ul className="mt-3">
+            {articles.map((article) => (
+              <li key={article.href} className="grid gap-x-8 gap-y-1 border-t border-line py-4 first:border-0 sm:grid-cols-[8rem_minmax(0,1fr)]">
+                <p className="text-quiet"><Copy>{article.year}</Copy></p>
+                <div>
+                  <a href={article.href} className="link text-lg"><Copy>{article.title}</Copy></a>
+                  <p className="mt-1 text-quiet"><Copy>{article.summary}</Copy></p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <a href={medium} className="link mt-2 inline-block py-2">More on Medium</a>
+        </div>
         <div className="border-t border-line-strong pt-6">
           <h3 className="title-sm">How I lead</h3>
           <div className="mt-3">
@@ -169,13 +141,12 @@ export function Research() {
   );
 }
 
-export function Career({ withPortrait = false }: { withPortrait?: boolean }) {
+export function Career() {
   return (
     <section aria-labelledby="career-title" className="border-t border-line">
       <div className="shell grid gap-8 py-16 md:grid-cols-12 md:py-24">
         <div className="md:col-span-4">
           <h2 id="career-title" className="title-lg">Career</h2>
-          {withPortrait && <Portrait sizes="(min-width: 768px) 300px, 240px" className="mt-8 h-auto w-60 md:w-full md:max-w-75" />}
           <p className="mt-6"><Link href="/about/" className="link">Read the full story</Link></p>
         </div>
         <div className="md:col-span-8">
