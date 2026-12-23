@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Copy } from "@/components/copy";
 import { education, impact, principles, timeline } from "@/content/profile";
-import { research } from "@/content/research";
+import { articles, medium, research } from "@/content/research";
 import { training } from "@/content/training";
 import { caseStudies } from "@/content/work";
 import { Cutoff } from "./cutoff";
@@ -153,6 +153,21 @@ export function Research() {
             </li>
           ))}
         </ul>
+        <div className="border-t border-line-strong pt-6 pb-8">
+          <h3 className="title-sm">Writing</h3>
+          <ul className="mt-3">
+            {articles.map((article) => (
+              <li key={article.href} className="grid gap-x-8 gap-y-1 border-t border-line py-4 first:border-0 sm:grid-cols-[8rem_minmax(0,1fr)]">
+                <p className="text-quiet"><Copy>{article.year}</Copy></p>
+                <div>
+                  <a href={article.href} className="link text-lg"><Copy>{article.title}</Copy></a>
+                  <p className="mt-1 text-quiet"><Copy>{article.summary}</Copy></p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <a href={medium} className="link mt-2 inline-block py-2">More on Medium</a>
+        </div>
         <div className="border-t border-line-strong pt-6">
           <h3 className="title-sm">How I lead</h3>
           <div className="mt-3">
