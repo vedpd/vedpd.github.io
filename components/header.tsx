@@ -12,8 +12,7 @@ const sections = [
 
 export function Header() {
   const path = usePathname();
-  // Previews are homepages too, so their links stay on the same page.
-  const home = path === "/" || path.startsWith("/preview/") ? "" : "/";
+  const home = path === "/" ? "" : "/";
   return (
     <header className="border-b border-line">
       <div className="shell flex flex-wrap items-center justify-between gap-x-8 py-3">
