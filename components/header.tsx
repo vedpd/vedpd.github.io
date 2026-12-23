@@ -7,7 +7,7 @@ import { profile } from "@/content/profile";
 const sections = [
   { id: "work", label: "Work" },
   { id: "lab", label: "Lab" },
-  { id: "research", label: "Research" },
+  { id: "training", label: "Training" },
 ];
 
 export function Header() {

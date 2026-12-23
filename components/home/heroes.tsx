@@ -3,6 +3,15 @@ import { profile } from "@/content/profile";
 import { Cutoff } from "./cutoff";
 import { Portrait } from "./portrait";
 
+function Role({ className }: { className: string }) {
+  return (
+    <div className={className}>
+      <p className="text-text"><Copy>{profile.currentRole}</Copy></p>
+      <p className="mt-2"><Copy>{profile.offer}</Copy></p>
+    </div>
+  );
+}
+
 /** Direction A: the statement and the person. */
 export function BriefingHero() {
   return (
@@ -11,7 +20,7 @@ export function BriefingHero() {
         <h1 className="title-xl"><Copy>{profile.headline}</Copy></h1>
         <div className="flex flex-wrap gap-x-16 gap-y-6 text-lg leading-relaxed text-quiet">
           <p className="flex-[2_1_300px]"><Copy>{profile.intro}</Copy></p>
-          <p className="flex-[1_1_200px]"><Copy>{profile.currentRole}</Copy></p>
+          <Role className="flex-[1_1_200px]" />
         </div>
       </div>
       <Portrait sizes="(min-width: 1024px) 36vw, 100vw" eager className="h-[440px] w-full object-cover object-[50%_18%] lg:h-auto lg:w-[36%]" />
@@ -25,7 +34,7 @@ export function DecisionHero() {
     <section>
       <div className="shell fade-in flex flex-wrap items-end gap-x-20 gap-y-8 pt-14 pb-10 md:pt-24 md:pb-12">
         <h1 className="title-xl min-w-0 flex-[999_1_600px]"><Copy>{profile.headline}</Copy></h1>
-        <p className="flex-[1_1_280px] text-lg leading-relaxed text-quiet"><Copy>{profile.currentRole}</Copy></p>
+        <Role className="flex-[1_1_280px] text-lg leading-relaxed text-quiet" />
       </div>
       <Cutoff
         heading="h2"

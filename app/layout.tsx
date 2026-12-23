@@ -5,6 +5,7 @@ import { Header } from "@/components/header";
 import { countDrafts } from "@/content/draft";
 import * as profileContent from "@/content/profile";
 import * as researchContent from "@/content/research";
+import * as trainingContent from "@/content/training";
 import * as workContent from "@/content/work";
 import "./globals.css";
 
@@ -15,7 +16,7 @@ const geist = localFont({
 });
 
 const { profile } = profileContent;
-const drafts = countDrafts([{ ...profileContent }, { ...researchContent }, { ...workContent }]);
+const drafts = countDrafts([{ ...profileContent }, { ...researchContent }, { ...trainingContent }, { ...workContent }]);
 
 export const metadata: Metadata = {
   metadataBase: new URL(profile.siteUrl),

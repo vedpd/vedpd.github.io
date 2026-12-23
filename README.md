@@ -16,6 +16,7 @@ All copy is in `content/`:
 - `profile.ts`: headline, impact figures, leadership principles, story and timeline
 - `work.ts`: case studies
 - `research.ts`: papers and talks
+- `training.ts`: training topics
 - `systems.ts`: the architecture explorer
 - `site.ts`: which homepage design visitors see
 

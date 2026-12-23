@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Copy } from "@/components/copy";
-import { impact, principles, timeline } from "@/content/profile";
+import { education, impact, principles, timeline } from "@/content/profile";
 import { research } from "@/content/research";
+import { training } from "@/content/training";
 import { caseStudies } from "@/content/work";
 import { Cutoff } from "./cutoff";
 import { Portrait } from "./portrait";
@@ -36,7 +37,7 @@ export function WorkIndex() {
           {caseStudies.map((study) => (
             <li key={study.slug} className="border-t border-line-strong">
               <Link href={`/work/${study.slug}/`} className="group grid gap-x-12 gap-y-2 py-7 md:grid-cols-12 md:items-baseline">
-                <span className="text-quiet md:col-span-2"><Copy>{study.sector}</Copy></span>
+                <span className="text-quiet md:col-span-2"><Copy>{study.project}</Copy></span>
                 <span className="title-md hover-line md:col-span-6"><Copy>{study.title}</Copy></span>
                 <span className="text-quiet md:col-span-4"><Copy>{study.summary}</Copy></span>
               </Link>
@@ -61,7 +62,7 @@ export function WorkFeature() {
       <h2 id="work-title" className="title-lg">Selected work</h2>
       <div className="mt-8 grid border-t border-line-strong lg:grid-cols-12">
         <Link href={`/work/${lead.slug}/`} className="group py-8 lg:col-span-7 lg:border-r lg:border-line lg:pr-12">
-          <p className="text-quiet"><Copy>{lead.sector}</Copy></p>
+          <p className="text-quiet"><Copy>{lead.project}</Copy></p>
           <h3 className="title-lg hover-line mt-3"><Copy>{lead.title}</Copy></h3>
           <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-quiet"><Copy>{lead.summary}</Copy></p>
           <dl className="mt-8 space-y-4">
@@ -77,7 +78,7 @@ export function WorkFeature() {
           {others.map((study, i) => (
             <li key={study.slug} className={`border-line max-lg:border-t ${i ? "lg:border-t" : ""}`}>
               <Link href={`/work/${study.slug}/`} className="group block py-8 lg:pl-12">
-                <p className="text-quiet"><Copy>{study.sector}</Copy></p>
+                <p className="text-quiet"><Copy>{study.project}</Copy></p>
                 <h3 className="title-md hover-line mt-3"><Copy>{study.title}</Copy></h3>
                 <p className="mt-3 leading-relaxed text-quiet"><Copy>{study.summary}</Copy></p>
               </Link>
@@ -103,6 +104,31 @@ export function Lab({ intro }: { intro: string }) {
         start={54}
         withCost
       />
+    </section>
+  );
+}
+
+export function Training() {
+  return (
+    <section id="training" aria-labelledby="training-title" className="shell scroll-mt-6 pt-16 md:pt-24">
+      <h2 id="training-title" className="title-lg"><Copy>{training.title}</Copy></h2>
+      <p className="mt-3 max-w-[64ch] text-lg leading-relaxed text-quiet"><Copy>{training.intro}</Copy></p>
+      {training.groups.map((group, i) => (
+        <div key={i} className="mt-10 grid gap-x-8 gap-y-4 border-t border-line-strong pt-6 md:grid-cols-12">
+          <h3 className="title-sm md:col-span-4"><Copy>{group.audience}</Copy></h3>
+          <ul className="grid gap-x-8 gap-y-7 sm:grid-cols-2 md:col-span-8">
+            {group.topics.map((topic, j) => (
+              <li key={j}>
+                <h4 className="text-lg font-medium"><Copy>{topic.name}</Copy></h4>
+                <p className="mt-1 leading-relaxed text-quiet"><Copy>{topic.covers}</Copy></p>
+                {topic.sample && (
+                  <a href={topic.sample.href} className="link mt-1 inline-block py-2">{topic.sample.label}</a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </section>
   );
 }
@@ -151,7 +177,7 @@ export function Career({ withPortrait = false }: { withPortrait?: boolean }) {
           <p className="mt-6"><Link href="/about/" className="link">Read the full story</Link></p>
         </div>
         <div className="md:col-span-8">
-          {timeline.map((item, i) => (
+          {[...timeline, ...education].map((item, i) => (
             <details key={i} open={i === 0} className="border-t border-line-strong">
               <summary className="summary py-4">
                 <span className="inline-grid w-[calc(100%-2rem)] gap-x-8 gap-y-1 align-top sm:grid-cols-[minmax(0,1fr)_auto]">
@@ -161,7 +187,7 @@ export function Career({ withPortrait = false }: { withPortrait?: boolean }) {
               </summary>
               <div className="pb-6 pl-5">
                 <p><Copy>{item.place}</Copy></p>
-                <p className="mt-2 max-w-[60ch] leading-relaxed text-quiet"><Copy>{item.summary}</Copy></p>
+                {item.summary && <p className="mt-2 max-w-[60ch] leading-relaxed text-quiet"><Copy>{item.summary}</Copy></p>}
               </div>
             </details>
           ))}
