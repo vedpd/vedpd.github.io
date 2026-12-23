@@ -1,6 +1,6 @@
 import { Copy } from "@/components/copy";
 import type { Text } from "@/content/draft";
-import { learnPath, teamProjects } from "@/content/projects";
+import { learnPath, otherProjects } from "@/content/projects";
 
 export function Projects() {
   return (
@@ -22,14 +22,19 @@ export function Projects() {
             </details>
           </div>
         </div>
-        <ul>
-          {teamProjects.map((project, i) => (
+        <ul className="space-y-10">
+          {otherProjects.map((project, i) => (
             <li key={i} className="grid gap-x-12 gap-y-3 border-t border-line pt-8 lg:grid-cols-2">
               <div>
                 <h3 className="title-sm"><Copy>{project.name}</Copy></h3>
                 <p className="mt-1 text-quiet"><Copy>{project.context}</Copy></p>
               </div>
-              <p className="leading-relaxed"><Copy>{project.body}</Copy></p>
+              <div>
+                <p className="leading-relaxed"><Copy>{project.body}</Copy></p>
+                {project.link && (
+                  <a href={project.link.href} className="link mt-1 inline-block py-2">{project.link.label}</a>
+                )}
+              </div>
             </li>
           ))}
         </ul>

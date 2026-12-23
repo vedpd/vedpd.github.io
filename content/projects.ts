@@ -33,10 +33,16 @@ export const learnPath = {
   credit: "Started as my master\u2019s capstone. AI-assisted tools were used for the front end and for reviews." as Text,
 };
 
-export const teamProjects: { name: Text; context: Text; body: Text }[] = [
+export const otherProjects: { name: Text; context: Text; body: Text; link?: { label: string; href: string } }[] = [
   {
     name: "Market Mover Daily Brief",
     context: "Team of three, master\u2019s NLP project",
     body: "An agent workflow that finds the day\u2019s biggest stock moves and gathers related news. I built the data pipeline and the tests.",
+  },
+  {
+    name: "Explaining credit risk models",
+    context: "Personal project",
+    body: "Can you see why a model turned someone down? I compared models that are readable by design with tools that explain a “black box” model, on public loan data. The explanations also exposed a data leak: one input was giving away the answer.",
+    link: { label: "See the notebook", href: "https://github.com/vedpd/interpretML" },
   },
 ];
