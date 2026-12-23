@@ -114,6 +114,7 @@ export const caseStudies: CaseStudy[] = [
     ],
     decision: [
       "Judge each applicant from two independent views: their credit bureau history, and their own Paytm transactions.",
+      "Past data only shows how approved customers repaid. So the first step was a reject inference model, which used when and why earlier applicants were declined to weight the training data. That helped the scores reflect everyone who applies, not only those approved before.",
     ],
     steps: [
       {
