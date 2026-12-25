@@ -17,7 +17,7 @@
 :root{--ink:#1b1b1b;--yel:#ffc93c;--green:#1f9d55;--pink:#ff4f81;--card:#fffdf5}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:#b4cfdf;color:var(--ink);font:16px/1.4 ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
+body{background:#b4cfdf;color:var(--ink);font:16px/1.4 ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -36,12 +36,16 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 button:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
 .sm{white-space:nowrap;font-size:14px;padding:4px 12px;min-height:40px;background:var(--ink);box-shadow:none;border-color:#000}
 @media(max-width:520px){header{flex-wrap:wrap;row-gap:8px}h1{width:100%}#route{top:96px!important}}
-.panel.wide{max-width:420px;max-height:calc(100vh - 32px);overflow:auto}
+.ov,.panel{touch-action:pan-y}
+.panel.wide{-webkit-overflow-scrolling:touch;max-width:420px;max-height:calc(100vh - 32px);overflow:auto}
 .routes{display:grid;gap:8px;margin:10px 0}
 .rt{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:start;background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);padding:8px 12px;min-height:52px;font-size:16px;margin:0;width:100%}
+.routes{max-height:min(46vh,430px);overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;padding:2px 4px 6px;margin-inline:-4px;border-block:2px solid #1b1b1b22;gap:7px!important}
+.routes h3{margin:6px 2px 0;font-size:14px;text-align:start;color:#7a4b00}
+.rt{font-size:15px!important;min-height:48px!important;padding:6px 11px!important;line-height:1.25;touch-action:pan-y}
 .rt small{display:block;font-weight:600;font-size:13px;color:#555}
 .rt[aria-pressed=true]{background:var(--yel)}
-.rt .st{font-size:16px;letter-spacing:1px;white-space:nowrap}
+.rt .st{font-size:14px;letter-spacing:0;flex:none;white-space:nowrap}
 .seg{display:flex;margin:6px 0 4px;border:3px solid var(--ink);border-radius:14px;overflow:hidden}
 .seg button{flex:1;margin:0;border:0;border-radius:0;box-shadow:none;background:#fff;color:var(--ink);font-size:15px;min-height:44px;padding:6px}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
@@ -108,11 +112,12 @@ body.play #mapBox{width:92px;border-width:2px;opacity:.82}body.play #bars{bottom
 
 <div class="ov" id="start">
   <div class="panel wide">
-    <span class="tag">Rickshaw Rush 3D · v2.0</span>
+    <span class="tag">Rickshaw Rush 3D · v2.1</span>
     <h2>Where to, boss?</h2>
     <div id="routes" class="routes"></div>
+    <p class="small" style="margin:0">Scroll for more routes</p>
     <div class="seg" role="group" aria-label="Time of day"><button id="tRush" type="button">9 AM rush</button><button id="tNight" type="button">11 PM night</button></div>
-    <p class="small">Swipe or arrow keys to change lane. Swipe up or Space to hop over potholes and cones. Dodge the rest, grab the chai!</p>
+    <p class="small">Swipe or arrow keys: change lane. Swipe up or Space: hop.</p>
     <button id="go">Start</button>
     <p class="fine">Road shape © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Shops and ads are made up; some landmark spots are approximate. <a href="/">vedpd.github.io</a></p>
   </div>
@@ -447,13 +452,14 @@ function stallAt(x){const g=new THREE.Group();g.add(box(1.3,.9,.9,0x2a6f6a,0,.65
 const metro=new THREE.Group();scene.add(metro);const MX=HALF+1.1;
 {const seg=(w,h,x,y,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,240,1,1,120),mat(c));m.position.set(x,y,-100);m.frustumCulled=false;metro.add(m)};
  seg(4.6,.7,MX,9.2,0xb9b6ae);seg(2.6,.5,MX,8.6,0xa3a098);seg(.2,.8,MX-2.2,9.9,0xc9c6be);seg(.2,.8,MX+2.2,9.9,0xc9c6be)}
-const train=new THREE.Group();for(let i=0;i<4;i++){const z=-i*8.6;train.add(box(2.6,2.3,8.2,0xe6e8ea,0,1.3,z));train.add(box(2.64,.8,7.4,0x222a33,0,1.6,z));train.add(box(2.66,.28,8.2,0xf4c20d,0,.75,z))}
-bake(train);train.position.set(MX,9.6,60);metro.add(train);
+const TR={},trainOf=col=>{const train=new THREE.Group();for(let i=0;i<4;i++){const z=-i*8.6;train.add(box(2.6,2.3,8.2,0xe6e8ea,0,1.3,z));train.add(box(2.64,.8,7.4,0x222a33,0,1.6,z));train.add(box(2.66,.28,8.2,col,0,.75,z))}
+bake(train);train.position.set(MX,9.6,60);metro.add(train);return train};
+TR.yellow=trainOf(0xf4c20d);TR.purple=trainOf(0x7b3fa0);let train=TR.yellow;
 function pillar(){const g=new THREE.Group();g.add(box(1.3,8.2,1.3,0xb3b0a8,MX,4.1,0));g.add(box(3.4,.7,1.5,0xa8a59d,MX,8.1,0));g.add(box(1.36,.5,1.36,0xe8c227,MX,.5,0));return g}
 
 function buildDecor(rt){
   for(const m of[...decor,...movers]){scene.remove(m);m.traverse(q=>{if(q.isMesh&&baked.delete(q.geometry))q.geometry.dispose()})}decor=[];movers=[];
-  const glass=rt&&rt.glass||.12;metro.visible=!!(rt&&rt.metro);
+  const glass=rt&&rt.glass||.12;metro.visible=!!(rt&&rt.metro);train=TR[rt&&rt.metro]||TR.yellow;for(const k in TR){TR[k].visible=TR[k]===train;TR[k].position.z=60}
   for(const s of[-1,1]){
     let z=0,i=s<0?0:2;
     while(z<SPAN-3){
@@ -583,9 +589,24 @@ const ROUTES=[
   {id:'mar-wf',from:'Marathahalli',to:'Whitefield',glass:.22,
    path:[[77.701052,12.956285],[77.717447,12.955803],[77.728074,12.956],[77.736868,12.9571],[77.745438,12.956919],[77.747605,12.961231],[77.749706,12.968491],[77.752173,12.983029],[77.75202,12.98385]],
    marks:[['Marathahalli Bridge','ಮಾರತಹಳ್ಳಿ',.25],['Kundalahalli Gate','ಕುಂದಲಹಳ್ಳಿ ಗೇಟ್',1.45],['Thubarahalli','ತೂಬರಹಳ್ಳಿ',2.1],['Siddapura','ಸಿದ್ದಾಪುರ',3.0],['Ramagondanahalli','ರಾಮಗೊಂಡನಹಳ್ಳಿ',4.0],['Varthur Kodi','ವರ್ತೂರು ಕೋಡಿ',4.9],['Whitefield Post Office','ವೈಟ್‌ಫೀಲ್ಡ್',6.4]]},
-  {id:'heb-man',from:'Hebbal',to:'Manyata Tech Park',glass:.4,
+  {id:'heb-man',tech:true,from:'Hebbal',to:'Manyata Tech Park',glass:.4,
    path:[[77.597012,13.035797],[77.60066,13.035027],[77.602101,13.03513],[77.606391,13.034784],[77.607246,13.038368],[77.61016,13.037977],[77.611285,13.039902],[77.611831,13.041677],[77.613578,13.041616],[77.614597,13.041867],[77.617347,13.041097],[77.618943,13.041191],[77.619006,13.043185],[77.61981,13.047618]],
-   marks:[['Hebbal','ಹೆಬ್ಬಾಳ',.25],['Kempapura','ಕೆಂಪಾಪುರ',1.1],['Veerannapalya','ವೀರಣ್ಣಪಾಳ್ಯ',2.4]]}
+   marks:[['Hebbal','ಹೆಬ್ಬಾಳ',.25],['Kempapura','ಕೆಂಪಾಪುರ',1.1],['Veerannapalya','ವೀರಣ್ಣಪಾಳ್ಯ',2.4]]},
+  {id:'silk-eco',from:'Silk Board',to:'Ecoworld',tech:true,glass:0.4,
+   path:[[77.623795,12.917728],[77.625838,12.917857],[77.629255,12.916824],[77.638628,12.916104],[77.64108,12.917532],[77.644658,12.921835],[77.646388,12.923424],[77.648715,12.924448],[77.650803,12.924509],[77.655386,12.923603],[77.660241,12.921954],[77.665173,12.920853],[77.684455,12.929773]],
+   marks:[["Silk Board Junction","ಸಿಲ್ಕ್ ಬೋರ್ಡ್",0.25],["HSR Layout","ಎಚ್‌ಎಸ್‌ಆರ್ ಲೇಔಟ್",1.02],["Agara","ಅಗರ",2.55],["Iblur Junction","ಇಬ್ಬಲೂರು",4.93],["Bellandur","ಬೆಳ್ಳಂದೂರು",5.93]]},
+  {id:'krp-etv',from:'KR Puram',to:'Embassy Tech Village',tech:true,glass:0.4,
+   path:[[77.676511,13.000418],[77.681409,13.000144],[77.688619,12.989908],[77.702379,12.966829],[77.701174,12.956762],[77.69764,12.943235],[77.694717,12.938654],[77.688347,12.932662]],
+   marks:[["KR Puram","ಕೆ.ಆರ್. ಪುರ",0.25],["Mahadevapura","ಮಹದೇವಪುರ",1.79],["Doddanekkundi","ದೊಡ್ಡನೆಕ್ಕುಂದಿ",3.88],["Marathahalli","ಮಾರತಹಳ್ಳಿ",6.04],["Kadubeesanahalli","ಕಾಡುಬೀಸನಹಳ್ಳಿ",7.82]]},
+  {id:'mar-ces',from:'Marathahalli',to:'Cessna Business Park',tech:true,glass:0.45,
+   path:[[77.701052,12.956285],[77.700304,12.953448],[77.699421,12.948582],[77.69759,12.943115],[77.69515,12.939035],[77.693031,12.936967]],
+   marks:[["Marathahalli","ಮಾರತಹಳ್ಳಿ",0.25],["Kadubeesanahalli","ಕಾಡುಬೀಸನಹಳ್ಳಿ",1.37]]},
+  {id:'mg-bag',from:'MG Road',to:'Bagmane Tech Park',tech:true,glass:0.3,metro:'purple',
+   path:[[77.606793,12.975471],[77.618684,12.972683],[77.621339,12.972888],[77.625694,12.975304],[77.627275,12.977468],[77.62836,12.978087],[77.630358,12.980689],[77.632152,12.982162],[77.637371,12.982942],[77.648069,12.987025],[77.64836,12.985359],[77.650387,12.981945],[77.653086,12.979336],[77.656472,12.980735],[77.656346,12.980012],[77.661703,12.979356]],
+   marks:[["MG Road","ಎಂ.ಜಿ. ರಸ್ತೆ",0.25],["Trinity Circle","ಟ್ರಿನಿಟಿ ವೃತ್ತ",1.33],["Halasuru","ಹಲಸೂರು",2.32],["Indiranagar","ಇಂದಿರಾನಗರ",3.9],["CV Raman Nagar","ಸಿ.ವಿ. ರಾಮನ್ ನಗರ",6.04]]},
+  {id:'silk-wtc',from:'Silk Board',to:'Bagmane WTC',tech:true,glass:0.4,
+   path:[[77.623795,12.917728],[77.638628,12.916104],[77.64108,12.917532],[77.646388,12.923424],[77.648715,12.924448],[77.655386,12.923603],[77.665559,12.920934],[77.684655,12.929937],[77.688092,12.932749],[77.694642,12.938874],[77.697243,12.942923],[77.701112,12.957135],[77.701935,12.967299],[77.694193,12.98011]],
+   marks:[["Silk Board Junction","ಸಿಲ್ಕ್ ಬೋರ್ಡ್",0.25],["Agara","ಅಗರ",2.54],["Iblur Junction","ಇಬ್ಬಲೂರು",4.91],["Bellandur","ಬೆಳ್ಳಂದೂರು",5.9],["Kadubeesanahalli","ಕಾಡುಬೀಸನಹಳ್ಳಿ",9.0],["Marathahalli","ಮಾರತಹಳ್ಳಿ",10.78],["Doddanekkundi","ದೊಡ್ಡನೆಕ್ಕುಂದಿ",12.91]]}
 ];
 for(const r of ROUTES)if(r.path){                       // to local km, with running distance and heading
   const c=Math.cos(12.95*Math.PI/180);r.pts=r.path.map(([a,b])=>[(a-r.path[0][0])*111.32*c,(b-r.path[0][1])*110.6]);
@@ -595,17 +616,27 @@ for(const r of ROUTES)if(r.path){                       // to local km, with run
 function onPath(r,km){const L=r.cum;let i=1;while(i<L.length-1&&L[i]<km)i++;const k=Math.max(0,Math.min(1,(km-L[i-1])/(L[i]-L[i-1]))),a=r.pts[i-1],b=r.pts[i];return{x:a[0]+(b[0]-a[0])*k,y:a[1]+(b[1]-a[1])*k,h:Math.atan2(b[0]-a[0],b[1]-a[1])}}
 for(const r of ROUTES)if(r.km){r.name=`${r.from} → ${r.to}`;r.sub=`${r.km} km`}
 let pick=1,night=false;
-try{const v=+localStorage.getItem('rr3d-route');if(v>=0&&v<ROUTES.length)pick=v;night=localStorage.getItem('rr3d-night')==='1'}catch(e){}
+try{const v=localStorage.getItem('rr3d-route');pick=v!==null&&ROUTES[+v]?+v:3;night=localStorage.getItem('rr3d-night')==='1'}catch(e){}
 let route=null,routeLen=0,markNext=0,gateSpawned=false,chaiSpawned=0,runTime=0;
 const starKey=r=>`rr3d-stars-${r.id}-${night?'night':'rush'}`;
 function getStars(r){try{return +localStorage.getItem(starKey(r))||0}catch(e){return 0}}
 function renderMenu(){
-  $('routes').innerHTML=ROUTES.map((r,i)=>{
-    const st=r.km?getStars(r):0;
-    return `<button type="button" class="rt" data-i="${i}" aria-pressed="${i===pick}"><span>${r.name}<small>${r.sub}</small></span><span class="st">${r.km?'★'.repeat(st)+'☆'.repeat(3-st):'∞'}</span></button>`;
-  }).join('');
+  const row=r=>{const i=ROUTES.indexOf(r),st=r.km?getStars(r):0;
+    return `<button type="button" class="rt" data-i="${i}" aria-pressed="${i===pick}"><span>${r.name}<small>${r.sub}</small></span><span class="st">${r.km?'★'.repeat(st)+'☆'.repeat(3-st):'∞'}</span></button>`};
+  const list=$('routes'),top=list.scrollTop,by=(a,b)=>a.km-b.km;
+  list.innerHTML=row(ROUTES[0])+'<h3>Tech parks</h3>'+ROUTES.filter(r=>r.tech).sort(by).map(row).join('')+'<h3>Across town</h3>'+ROUTES.filter(r=>r.km&&!r.tech).sort(by).map(row).join('');
+  list.scrollTop=top;
   $('tRush').setAttribute('aria-pressed',!night);$('tNight').setAttribute('aria-pressed',night);
 }
+// dragging or wheeling anywhere on the menu card moves the list; if the browser refuses to scroll it, do it by hand
+{const L=$('routes'),C=$('start');let y0=0,ly=0,top0=0,hand=false,v=0,raf=0,lt=0;
+ C.addEventListener('touchstart',e=>{cancelAnimationFrame(raf);y0=ly=e.touches[0].clientY;top0=L.scrollTop;hand=!L.contains(e.target);v=0;lt=performance.now();C.dataset.drag=''},{passive:true});
+ C.addEventListener('touchmove',e=>{const y=e.touches[0].clientY,d=ly-y,n=performance.now();ly=y;
+  if(!hand&&Math.abs(y-y0)>18&&L.scrollTop===top0)hand=true;
+  if(hand){if(e.cancelable)e.preventDefault();L.scrollTop+=d;v=d/Math.max(8,n-lt)}lt=n;if(Math.abs(y-y0)>10)C.dataset.drag='1'},{passive:false});
+ C.addEventListener('touchend',()=>{if(hand&&Math.abs(v)>.1){let p=performance.now();const go=n=>{L.scrollTop+=v*(n-p);v*=Math.pow(.996,n-p);p=n;if(Math.abs(v)>.03)raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go)}setTimeout(()=>C.dataset.drag='',60)});
+ C.addEventListener('click',e=>{if(C.dataset.drag){e.stopPropagation();e.preventDefault()}},true);
+ C.addEventListener('wheel',e=>{if(!L.contains(e.target))L.scrollTop+=e.deltaY},{passive:true})}
 $('routes').addEventListener('click',e=>{const b=e.target.closest('.rt');if(!b)return;pick=+b.dataset.i;try{localStorage.setItem('rr3d-route',pick)}catch(_){}renderMenu();buildDecor(ROUTES[pick]);drawMap()});
 function setTime(n){night=n;try{localStorage.setItem('rr3d-night',n?'1':'0')}catch(e){}applyTime();renderMenu()}
 $('tRush').onclick=()=>setTime(false);$('tNight').onclick=()=>setTime(true);
@@ -665,6 +696,29 @@ const PAX=[
   start:['Chalo bhaiya, gaana bajao!','Reel bana rahi hoon, smooth chalana!'],chai:['Chai break! Best driver!','Ek aur, ek aur!'],hop:['Wooohoo! Phir se!','Roller coaster free mein!'],cow:['Hi gaay! So cute!','Selfie leni thi uske saath!'],bus:['OMG, bach gaye!','Itna paas se? Kya driving!'],car:['Overtake king!','Bye bye, car!'],
   helmet:['Helmet look mast hai!'],magnet:['Chai party!'],saved:['Phew! Dil ruk gaya tha.'],mark:['{m}! Yahan ka dosa best hai.'],idle:['Attendance short hai meri.','Window seat hi best seat hai.','Bhaiya, volume badhao na!'],night:['Night drive ka alag hi maza hai!','Lights dekho, kitni sundar!'],crash:['Story mein daal dun kya?','Phir se chalein? Please!'],finish:['Best ride ever!']}}
 ];
+// on tech park routes only the office crowd rides
+const TECHIES=[
+ {n:'Ananya, product manager',skin:0xc08a62,hair:0x2b1a17,top:0xe4572e,long:true,hz:340,L:{
+  start:['Bas ek chhota sa change hai route mein.','ETA kya hai? Stakeholder pooch rahe hain.'],chai:['Ye quick win hai!','Chai ko roadmap mein daalo.'],hop:['Ye blocker tha, ab nahi hai.','Smooth pivot!'],cow:['Gaay bhi stakeholder hai.','Isko next sprint mein dekhte hain.'],bus:['Scope creep! Bahut bada!','Priority P0, side do!'],car:['Competitor ko overtake kiya!','Market share badh raha hai!'],
+  helmet:['Risk mitigation, love it!'],magnet:['User engagement badh gaya!'],saved:['MVP bach gaya!'],mark:['{m} milestone done!'],idle:['Quick call pe aa sakte ho?','Isko offline lete hain.','Kal tak ho jayega na?','User kya chahta hai? Chai.'],night:['Launch kal hai, isliye late.','US team abhi online aayi hai.'],crash:['Isko learning bolenge.','Timeline thoda push karna padega.'],finish:['Shipped! On time!']}},
+ {n:'Arjun, software developer',skin:0x9a6644,hair:0x17130f,top:0x3b3f46,phones:0x22c55e,hz:200,L:{
+  start:['Mere laptop pe toh chalta hai.','Headphones on, do not disturb.'],chai:['Chai in, code out.','Coffee nahi, chai driven development.'],hop:['Null pointer se bach gaye!','Exception handled!'],cow:['Infinite loop mein khadi hai.','Ye legacy code hai, chhedo mat.'],bus:['Monolith aa raha hai!','Itna bada pull request?'],car:['Merge ho gaya, bina conflict!','Fast forward!'],
+  helmet:['Try-catch laga diya.'],magnet:['Bulk import, wah!'],saved:['Git revert ne bacha liya!'],mark:['{m} compiled successfully.'],idle:['Bas ek semicolon reh gaya tha.','Stack Overflow pe dekhta hoon.','Ye bug nahi, feature hai.','Tabs ya spaces, bhaiya?'],night:['Raat ko code apne aap chalta hai.','Dark mode, asli wala!'],crash:['Segmentation fault!','Kal toh chal raha tha!'],finish:['Build passed!']}},
+ {n:'Divya, QA engineer',skin:0xb07a52,hair:0x241712,top:0x7b2cbf,specs:true,bun:true,hz:390,L:{
+  start:['Brake test kiya tha?','Main sirf edge cases dekhti hoon.'],chai:['Chai: test passed.','Verified. Ek aur sample do.'],hop:['Isko maine pehle hi report kiya tha!','Reproducible hai, har baar.'],cow:['Ye scenario requirement mein nahi tha.','Unexpected input: gaay.'],bus:['Boundary value test ho gaya!','Severity: critical!'],car:['Do inch ka margin. Noted.','Ye flaky tha, par pass.'],
+  helmet:['Finally, kisi ne suna meri!'],magnet:['Load testing with chai!'],saved:['Fallback works. Achha.'],mark:['{m} checked, no blockers.'],idle:['Ek bug dikha... do... teen.','Developer bolega works for me.','Isko screenshot le leti hoon.','Regression phir se chalana padega.'],night:['Friday raat ko deploy kisne kiya?','Headlight: tested, OK.'],crash:['Maine bola tha na, untested hai!','Ticket bana rahi hoon.'],finish:['Sign-off de diya!']}},
+ {n:'Karthik, data scientist',skin:0x8a5a3c,hair:0x141110,top:0x0f766e,specs:true,beard:true,hz:170,L:{
+  start:['Mera model bolta hai 40 min.','Pehle data dekhte hain.'],chai:['Chai aur khushi: correlation 0.99.','Sample size badhao, ek aur!'],hop:['Outlier tha, hata diya.','Local minimum se nikal gaye!'],cow:['Model ne ise dog bola tha.','Training data mein gaay nahi thi.'],bus:['Black swan event! Neela wala.','99% confidence tha, bach jayenge.'],car:['Prediction sahi nikli!','Overfitting... matlab overtaking.'],
+  helmet:['Regularization zaroori hai.'],magnet:['Gradient ascent towards chai!'],saved:['Error bar ke andar the.'],mark:['{m}, p-value significant!'],idle:['It depends.','Iska dashboard kahan hai?','AI hai, par Excel mein.','80% time data cleaning mein gaya.'],night:['Raat ka data zyada clean hai.','Model train ho raha hai, main ghoom raha hoon.'],crash:['Ye training set mein nahi tha!','Accuracy 99% thi, sach mein!'],finish:['Model converge ho gaya!']}},
+ {n:'Sana, data engineer',skin:0xc99a72,hair:0x3b2418,top:0x2563eb,long:true,cap:0xf59e0b,hz:310,L:{
+  start:['Pipeline ready hai, chalo!','Late data nahi chalega, bhaiya.'],chai:['Chai ingested successfully.','Streaming mein do, batch mein nahi.'],hop:['Pipeline mein leak tha!','Bad record skip kar diya.'],cow:['Schema mismatch: gaay.','Duplicate gaay! Dedupe karo.'],bus:['Itna bada partition!','Full table scan aa raha hai!'],car:['Join ho gaya, bina skew ke!','Throughput badh gaya!'],
+  helmet:['Backup le liya. Finally!'],magnet:['Data lake nahi, chai lake!'],saved:['Retry number do chal gaya!'],mark:['{m} loaded, 0 errors.'],idle:['Ye column kisne rename kiya?','Data scientist phir naraaz hai.','Job teesri baar fail hui.','Upstream walon ki galti hai.'],night:['Mera cron 2 baje chalta hai.','Raat ki job, raat ki sawari.'],crash:['Pipeline toot gayi!','On-call main hi hoon...'],finish:['Data delivered, on time!']}},
+ {n:'Kabir, cybersecurity',skin:0xa06c48,hair:0x101010,top:0x111827,shades:true,hood:true,hz:150,L:{
+  start:['Location sharing off karo.','Pehle OTP batao... mat batana!'],chai:['Trusted source se hai na?','Chai verified. No malware.'],hop:['Threat neutralised.','Zero-day pothole!'],cow:['Unauthorised access: gaay.','Firewall ke beech gaay khadi hai.'],bus:['DDoS! Matlab bus!','Perimeter breach hote hote bacha!'],car:['Man in the middle attack!','Suspicious gaadi, block karo.'],
+  helmet:['Two-factor protection!'],magnet:['Ye phishing nahi, chai-shing hai.'],saved:['Attack blocked!'],mark:['{m} ka perimeter secure.'],idle:['Password sticky note pe mat likho.','Us link pe click mat karna.','Public Wi-Fi? Kabhi nahi.','Koi hamein follow kar raha hai.'],night:['Hacker raat ko hi aate hain.','Andhera... mera favourite mode.'],crash:['We have been breached!','Incident report bharni padegi.'],finish:['Access granted. Welcome!']}}
+];
+const riders=()=>ROUTES[pick].tech?TECHIES:PAX;let bag=[],bagOf=null;
+function nextRider(){const all=riders();if(bagOf!==all||!bag.length){bagOf=all;bag=[...all].sort(()=>Math.random()-.5);if(bag[bag.length-1]===who&&bag.length>1)bag.unshift(bag.pop())}return bag.pop()}   // everyone gets a turn before anyone repeats
 const pax=new THREE.Group();auto.userData.body.add(pax);let who=PAX[0],paxOut=0,paxTalk=0,sayT=0,sayCool=0,idleT=8,markSeen=0,lastSaid='';
 function dressPax(){
   while(pax.children.length)pax.remove(pax.children[0]);const p=who,ball=geo('ph',()=>new THREE.SphereGeometry(.33,16,12)),put=(m,x,y,z)=>{m.position.set(x,y,z);pax.add(m);return m};
@@ -674,6 +728,12 @@ function dressPax(){
   if(p.long){put(box(.16,.55,.2,p.hair),-.3,-.2,-.06);put(box(.16,.55,.2,p.hair),.3,-.2,-.06)}
   for(const s of[-1,1]){put(box(.07,.09,.04,0x111111),s*.12,.02,.31);if(p.specs){put(box(.2,.03,.03,0x111111),s*.12,.1,.34);put(box(.2,.03,.03,0x111111),s*.12,-.06,.34);put(box(.03,.18,.03,0x111111),s*.22,.02,.33)}}
   if(p.bun)put(box(.05,.05,.03,0xb3121b),0,.16,.31);
+  if(p.phones){for(const s of[-1,1])put(box(.1,.24,.22,p.phones),s*.37,0,0);const b=put(new THREE.Mesh(geo('band',()=>new THREE.TorusGeometry(.38,.04,6,16,Math.PI)),mat(0x222222)),0,.02,0)}
+  if(p.cap){const c=put(new THREE.Mesh(geo('capd',()=>new THREE.SphereGeometry(.385,16,8,0,Math.PI*2,0,Math.PI*.42)),mat(p.cap)),0,.06,0);put(box(.42,.05,.26,p.cap),0,.2,.4)}
+  if(p.beard){put(box(.36,.13,.1,p.hair),0,-.25,.22);for(const s of[-1,1])put(box(.07,.24,.16,p.hair),s*.28,-.13,.12)}
+  if(p.shades){for(const s of[-1,1])put(box(.2,.13,.05,0x0a0a0a),s*.12,.03,.33);put(box(.1,.03,.05,0x0a0a0a),0,.06,.34)}
+  if(p.hood){const h2=put(new THREE.Mesh(geo('hood',()=>new THREE.SphereGeometry(.43,16,12,0,Math.PI*2,0,Math.PI*.62)),mat(p.top)),0,-.02,-.1);h2.rotation.x=-.75}
+  if(TECHIES.includes(p)){for(const s of[-1,1])put(box(.035,.34,.03,0x38bdf8),s*.1,-.5,.17).rotation.z=s*.3;put(box(.17,.2,.03,0xffffff),0,-.72,.18);put(box(.11,.07,.035,0x2563eb),0,-.7,.185)}   // office ID card
   pax.userData.mouth=put(box(.14,.05,.04,0x7a1f1f),0,-.14,.3);
   put(box(.6,.5,.4,p.top),0,-.55,-.05);
   const arm=new THREE.Group();arm.add(box(.13,.5,.13,p.top,0,.25,0));arm.add(box(.15,.15,.15,p.skin,0,.55,0));arm.position.set(.32,-.4,.05);pax.add(arm);pax.userData.arm=arm;
@@ -713,9 +773,10 @@ const POOL={},NPOOL={car:6,cow:6,bus:5,hole:6,cone:6,chai:20,helmet:2,magnet:2};
 function build(type){const m=MAKE[type]();if(m.userData.spin)bake(m.userData.spin);else bake(m);return m}
 for(const k in NPOOL){POOL[k]=[];for(let i=0;i<NPOOL[k];i++)POOL[k].push(build(k))}
 function drop(o){scene.remove(o.m);if(!o.deco)POOL[o.type].push(o.m)}
-function warm(){                                   // draw one of everything once, while the menu is up
+function warm(){                     // also called before a run, for the chosen route
+                                   // draw one of everything once, while the menu is up
   const l=[];for(const k in POOL)for(const m of POOL[k]){m.position.set(0,0,-30);scene.add(m);l.push(m)}
-  for(const r of ROUTES)if(r.marks){r.signs=r.marks.map(m=>makeSign(m,Math.max(0,r.km-m[2])));r.gate=makeGate(r.to);for(const m of[...r.signs,r.gate]){m.position.set(0,0,-60);scene.add(m);l.push(m)}}
+  const r=ROUTES[pick];if(r.marks&&!r.signs){r.signs=r.marks.map(m=>makeSign(m,Math.max(0,r.km-m[2])));r.gate=makeGate(r.to);for(const m of[...r.signs,r.gate]){m.position.set(0,0,-60);scene.add(m);l.push(m)}}
   R.render(scene,cam);for(const m of l)scene.remove(m);
 }
 function spawn(type,lane,z){const m=POOL[type].splice(Math.random()*POOL[type].length|0,1)[0]||build(type);m.position.set(LX[lane],0,z);scene.add(m);objs.push({type,lane,z,m});return m}
@@ -759,8 +820,8 @@ cvEl.addEventListener('pointermove',e=>{if(sw||!st)return;const dx=e.clientX-sx,
   if(Math.abs(dx)>28&&Math.abs(dx)>Math.abs(dy)){move(dx>0?1:-1);sw=true}else if(dy<-28&&Math.abs(dy)>Math.abs(dx)){hop();sw=true}});
 cvEl.addEventListener('pointerup',e=>{if(!sw&&st&&performance.now()-st<300){const x=e.clientX/innerWidth;if(x<1/3)move(-1);else if(x>2/3)move(1);else hop()}st=0});
 
-function startRun(){reset();$('start').hidden=true;$('over').hidden=true;$('pause').hidden=false;run=true;paused=false;beep(440,.1);musicStop();musicStart();t0=performance.now();
-  who=pick1(PAX.filter(p=>p!==who));dressPax();hush();markSeen=0;idleT=9;setTimeout(()=>say('start'),900)}
+function startRun(){if(ROUTES[pick].marks&&!ROUTES[pick].signs){clearObjs();warm()}reset();$('start').hidden=true;$('over').hidden=true;$('pause').hidden=false;run=true;paused=false;beep(440,.1);musicStop();musicStart();t0=performance.now();
+  who=nextRider();dressPax();hush();markSeen=0;idleT=9;setTimeout(()=>say('start'),900)}
 $('go').onclick=startRun;$('again').onclick=startRun;
 $('menuBtn').onclick=()=>{$('over').hidden=true;renderMenu();$('start').hidden=false};
 function togglePause(){if(!run)return;paused=!paused;$('paused').hidden=!paused;if(paused){musicStop();pauseInfo();hush()}else{musicStart();t0=performance.now()}}
@@ -899,8 +960,8 @@ function resize(){
 }
 addEventListener('resize',resize);resize();
 
-who=pick1(PAX);dressPax();
-reset();warm();
+who=pick1(riders());dressPax();
+reset();warm();{const l=$('routes'),b=l.querySelector('[aria-pressed=true]');if(b)l.scrollTop=b.offsetTop-l.offsetTop-40}
 new MutationObserver(()=>{if($('over').hidden)return;
   const won=!$('stars').hidden,where=route?`${route.from} to ${route.to}`:'a long drive';
   $('share').href='https://wa.me/?text='+encodeURIComponent((won?`I made it from ${where} in Rickshaw Rush 3D! ${$('stars').textContent} Score ${score}.`:`I scored ${score} on ${where} in Rickshaw Rush 3D.`)+' Can you beat me? '+location.href.split(/[?#]/)[0]);
