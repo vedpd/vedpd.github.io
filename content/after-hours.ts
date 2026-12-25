@@ -3,12 +3,13 @@ import type { Text } from "./draft";
 export const afterHours = {
   title: "After hours" as Text,
   game: {
-    name: "Rickshaw Rush" as Text,
+    name: "Rickshaw Rush 3D" as Text,
     story:
-      "An endless runner set in Bengaluru traffic, built end-to-end with Claude: art, music and gameplay all drawn in code." as Text,
+      "Drive an auto-rickshaw from Silk Board to Electronic City, built end-to-end with Claude. The bends follow the real roads; the streets, traffic and music are all made in code." as Text,
     how: "Dodge cows and buses, hop over potholes, collect chai." as Text,
-    chips: ["HTML5", "Zero dependencies", "~40 KB"],
-    href: "/games/rickshaw-rush/",
-    cover: "/games/rickshaw-rush/cover.webp",
+    chips: ["Three Bengaluru routes", "Day and night", "Runs in the browser"],
+    href: "/games/rickshaw-rush-3d/",
+    cover: "/games/rickshaw-rush-3d/cover.webp",
+    classic: "/games/rickshaw-rush/",
   },
 };
