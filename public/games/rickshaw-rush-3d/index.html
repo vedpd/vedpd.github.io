@@ -99,7 +99,7 @@ body.play #mapBox{width:92px;border-width:2px;opacity:.82}body.play #bars{bottom
 
 <div class="ov" id="start">
   <div class="panel wide">
-    <span class="tag">3D prototype</span>
+    <span class="tag">Version 1.5</span>
     <h2>Where to, boss?</h2>
     <div id="routes" class="routes"></div>
     <div class="seg" role="group" aria-label="Time of day"><button id="tRush" type="button">9 AM rush</button><button id="tNight" type="button">11 PM night</button></div>
@@ -404,10 +404,11 @@ const lampM=new THREE.MeshBasicMaterial({color:0xe8e8e0});
 // ----- night lights: pools of light on the road, drawn only at night -----
 const glow=(tex,color,opacity)=>new THREE.MeshBasicMaterial({map:tex,color,opacity,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
 const beamTex=canvasTex(128,256,(x,W,H)=>{const im=x.createImageData(W,H);for(let j=0;j<H;j++)for(let i=0;i<W;i++){   // bottom = lamp, top = far end
-    const f=1-j/H,half=.1+.36*Math.pow(f,.8),d=Math.abs(i/W-.5)/half,a=Math.max(0,1-d*d)*Math.min(1,f*9)*Math.pow(1-f,1.15),k=(j*W+i)*4;im.data[k]=im.data[k+1]=im.data[k+2]=255*a;im.data[k+3]=255}x.putImageData(im,0,0)});
+    const f=1-j/H,half=.1+.36*Math.pow(f,.8),d=Math.abs(i/W-.5)/half,a=Math.max(0,1-d*d)*Math.min(1,f*14)*Math.pow(1-f,.8),k=(j*W+i)*4;im.data[k]=im.data[k+1]=im.data[k+2]=255*a;im.data[k+3]=255}x.putImageData(im,0,0)});
 const poolTex=canvasTex(128,128,(x)=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#fff');g.addColorStop(.35,'#888');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,128,128)});
-const beamM=glow(beamTex,0xffe9b0,.62),carBeamM=glow(beamTex,0xfff4d8,.4),poolM=glow(poolTex,0xffc874,.3),dotM=glow(poolTex,0xfff2cc,1);
-const nightMats=[beamM,carBeamM,poolM,dotM];
+const beamM=glow(beamTex,0xffdf94,1),carBeamM=glow(beamTex,0xfff4d8,.4),poolM=glow(poolTex,0xffc874,.3),dotM=glow(poolTex,0xfff2cc,1);
+const haloM=glow(poolTex,0xffd98a,.75);
+const nightMats=[haloM,beamM,carBeamM,poolM,dotM];
 function flat(w,l,m,x,z,flip){const p=new THREE.Mesh(geo(`f${w},${l}`,()=>new THREE.PlaneGeometry(w,l,1,10)),m);p.rotation.x=-Math.PI/2;if(flip)p.rotation.z=Math.PI;p.position.set(x,.07,z);p.renderOrder=2;return p}
 function poleAt(x,s){const g=new THREE.Group();g.add(box(.16,7,.16,0x8d9094,x,3.5,0));g.add(box(1.8,.1,.12,0x8d9094,x-s*.8,6.9,0));const l=new THREE.Mesh(geo('lamp',()=>new THREE.BoxGeometry(.7,.12,.3)),lampM);l.position.set(x-s*1.5,6.8,0);g.add(l);g.add(flat(8,9,poolM,x-s*2.6,0));
   for(let i=0;i<3;i++)g.add(box(.035,.035,15,0x1b1b1b,x+s*(.1+i*.22),6.1+i*.22,-7.5));return g}                              // sagging-city cables
@@ -627,8 +628,9 @@ function spawnDeco(type,m,x,z){m.position.set(x,0,z);scene.add(m);objs.push({typ
 
 // ================= player =================
 const auto=makeAuto();bake(auto.userData.body);scene.add(auto);
-const beam=flat(9,26,beamM,0,-14.2);auto.add(beam);
-const lamp=new THREE.SpotLight(0xffe6ad,1.7,48,.34,.75,1);lamp.position.set(0,1.5,-1.4);lamp.target.position.set(0,.4,-18);auto.add(lamp,lamp.target);
+const beam=flat(9.5,34,beamM,0,-18.2);auto.add(beam);
+const halo=new THREE.Mesh(new THREE.PlaneGeometry(4.6,2.6),haloM);halo.position.set(0,.95,-1.75);auto.add(halo);   // glow spilling round the front
+const lamp=new THREE.SpotLight(0xffe6ad,2.6,60,.34,.7,1);lamp.position.set(0,1.5,-1.4);lamp.target.position.set(0,.4,-18);auto.add(lamp,lamp.target);
 renderMenu();applyTime();buildDecor(ROUTES[pick]);
 const P={lane:1,x:0,y:0,vy:0,roll:0};
 
