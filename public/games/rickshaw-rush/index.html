@@ -121,6 +121,8 @@ const $=i=>document.getElementById(i);
 
 // ---- language: English (en) or Hinglish (hi). DEFAULT_LANG differs per build. ----
 const DEFAULT_LANG='hi',BUILD='github';
+// Ads stay off until CrazyGames moves the game to Full launch (no ads allowed in Basic launch).
+const ADS=false;
 const T={
  en:{go_h:"Let's go!",go_p:'Dodge the traffic, grab the chai.',li1:'⬅ ➡ Swipe or arrow keys: change lane',li2:'⬆ Swipe up or Space: hop over potholes and cones',li3:"You can't hop over cows or buses",li4:'Blue helmet: survive one crash',li5:'Red magnet: pulls in all the chai',
   revive:'Watch an ad to continue',again:'Play again',how:'How to play',k_lane:'Change lane',k_hop:'Hop',k_pause:'Chai break (pause)',k_mouse:'With a mouse: click the left, right or middle of the screen',bestscore:'Best score',
@@ -170,7 +172,7 @@ function saveBest(){
   try{if(CG.ready)CG.sdk.data.setItem('rr-best',String(best))}catch(e){}
 }
 function showAd(type,done,fail){
-  if(!CG.ready){(fail||done)();return}
+  if(!CG.ready||!ADS){(fail||done)();return}
   try{
     CG.sdk.ad.requestAd(type,{
       adStarted(){adPlaying=true;musicStop()},
@@ -194,7 +196,23 @@ const ro=new ResizeObserver(fit);ro.observe($('stage'));
 
 // audio
 let ac=null;
-function ensureAC(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac}
+function ensureAC(){
+  try{
+    // iOS: play game audio even when the phone's ring/silent switch is on silent (Safari 16.4+).
+    if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';
+  }catch(e){}
+  try{
+    if(!ac){
+      ac=new (window.AudioContext||window.webkitAudioContext)();
+      // iOS unlock: a silent buffer started inside the first tap.
+      const b=ac.createBuffer(1,1,22050),src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0);
+    }
+    if(ac.state!=='running')ac.resume();
+  }catch(e){}
+  return ac;
+}
+// iOS can leave audio 'suspended' or 'interrupted' (calls, app switch, iframes): wake it on every touch or key.
+for(const ev of['pointerdown','touchend','keydown'])addEventListener(ev,()=>{if(ac&&ac.state!=='running'&&!adPlaying){try{ac.resume()}catch(e){}}},{passive:true,capture:true});
 
 // ---- music: original desi-arcade loop (D major pentatonic, tabla-style beat) ----
 let musicOn=true;try{musicOn=localStorage.getItem('rr-music')!=='0'}catch(e){}
@@ -356,7 +374,7 @@ $('go').onclick=startRun;
 // midgame ad between runs: from the 2nd restart on, every other restart
 $('again').onclick=()=>{
   if(adPlaying)return;
-  if(CG.ready&&runs>=2&&runs%2===0)showAd('midgame',startRun);else startRun();
+  if(CG.ready&&ADS&&runs>=2&&runs%2===0)showAd('midgame',startRun);else startRun();
 };
 // rewarded ad: one second chance per run
 $('revive').onclick=()=>{
@@ -388,7 +406,7 @@ function crash(o){
     $('msg').textContent=['cow','bus','hole','cone'].includes(o.type)?tr(o.type):tr('oops');
     $('final').textContent=score;
     $('stats').textContent=`${Math.floor(dist/10)} m · ${chai} chai · ${near} ${tr('closecalls')} · ${tr('best')} ${best}`;
-    $('revive').hidden=revived||!CG.ready;
+    $('revive').hidden=revived||!CG.ready||!ADS;
     if(BUILD==='github'){const u=location.href.split('#')[0];$('share').href='https://wa.me/?text='+encodeURIComponent(tr('shareMsg').replace('{s}',score)+' '+u);$('share').hidden=false}
     $('over').hidden=false;$('pause').hidden=true;$('again').focus();
   },600);
