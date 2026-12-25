@@ -1,3 +1,4 @@
+import { AfterHours } from "./after-hours";
 import { Hero } from "./hero";
 import { Projects } from "./projects";
 import { Career, Impact, Lab, Research, Training, WorkIndex } from "./sections";
@@ -14,6 +15,7 @@ export function Home() {
       <Lab />
       <Training />
       <Research />
+      <AfterHours />
       <Career />
     </>
   );

@@ -22,7 +22,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 ui-rounded,"Ar
 </head>
 <body>
 <style>
-header{width:100%;max-width:480px;display:flex;align-items:center;justify-content:space-between;padding:8px 14px 4px}
+header{width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px 4px}
 h1{margin:0;font-size:32px;line-height:1.05;font-weight:800}
 h1 b{color:var(--green)}
 #best{font-size:15px;font-weight:700;text-align:end}
@@ -133,7 +133,8 @@ const T={
   cow:'Gaay mata ko takkar!',bus:'BMTC jeet gayi!',hole:'Pothole ne pakad liya!',cone:'Cone pe chadh gaye!',oops:'Arre yaar!',noad:'Abhi ad nahi mila. Phir se khelo!',closecalls:'close calls',best:'Best',
   h_swipe:'Left / right swipe: lane badlo',h_keys:'← → keys: lane badlo',h_hopT:'Upar swipe karo: hop!',h_hopK:'↑ ya Space dabao: hop!',h_praise:'Shabaash! Ab chai collect karo',pause1:'Chai break',pause2:'▶ dabao ya P',share:'WhatsApp par score share karo',shareMsg:'Maine Rickshaw Rush mein {s} score kiya! Tum beat kar sakte ho?'}
 };
-let lang=DEFAULT_LANG;try{const l=localStorage.getItem('rr-lang');if(l==='en'||l==='hi')lang=l}catch(e){}
+let lang=DEFAULT_LANG;{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='hi')lang=q}
+try{const l=localStorage.getItem('rr-lang');if(l==='en'||l==='hi')lang=l}catch(e){}
 const tr=k=>T[lang][k]??T.en[k]??k;
 function applyLang(){
   document.documentElement.lang=lang==='hi'?'hi-Latn':'en';
@@ -624,6 +625,7 @@ reset();fit();
 document.fonts?.ready.then(()=>{if(!run)draw()});
 }
 </script>
-<footer style="padding:2px 0 8px;font-size:13px"><a href="https://vedpd.github.io/" style="color:inherit">← vedpd.github.io</a></footer>
+<footer id="ft" style="padding:2px 0 8px;font-size:13px"><a href="https://vedpd.github.io/" style="color:inherit">← vedpd.github.io</a></footer>
+<script>if(self!==top)document.getElementById("ft").remove()</script>
 </body>
 </html>
