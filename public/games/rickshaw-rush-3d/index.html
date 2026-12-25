@@ -99,7 +99,7 @@ body.play #mapBox{width:92px;border-width:2px;opacity:.82}body.play #bars{bottom
 
 <div class="ov" id="start">
   <div class="panel wide">
-    <span class="tag">Version 1.7</span>
+    <span class="tag">Version 1.8</span>
     <h2>Where to, boss?</h2>
     <div id="routes" class="routes"></div>
     <div class="seg" role="group" aria-label="Time of day"><button id="tRush" type="button">9 AM rush</button><button id="tNight" type="button">11 PM night</button></div>
@@ -566,7 +566,7 @@ const PICK=new Set(['chai','helmet','magnet']);
 const KM=420;   // game units per real kilometre
 // Road shapes: OpenStreetMap contributors (ODbL), via OSRM. [lon,lat]. Marks: [English, Kannada, km from start].
 const ROUTES=[
-  {id:'endless',name:'Endless ride',sub:'No destination. How far can you go?'},
+  {id:'endless',name:"Let's go for a long drive",sub:'No destination, just chai and music'},
   {id:'silk-ec',from:'Silk Board',to:'Electronic City',metro:true,glass:.12,
    path:[[77.622841,12.917224],[77.647257,12.877358],[77.664439,12.856053],[77.662915,12.85445],[77.66059,12.853625],[77.660242,12.850774],[77.662549,12.850361],[77.663115,12.849552],[77.662207,12.847126],[77.661596,12.845518],[77.660207,12.845149]],
    marks:[['Silk Board Junction','ಸಿಲ್ಕ್ ಬೋರ್ಡ್',.25],['Bommanahalli','ಬೊಮ್ಮನಹಳ್ಳಿ',.83],['Hongasandra','ಹೊಂಗಸಂದ್ರ',1.99],['Kudlu Gate','ಕೂಡ್ಲು ಗೇಟ್',3.51],['Singasandra','ಸಿಂಗಸಂದ್ರ',4.69],['Hosa Road','ಹೊಸ ರೋಡ್',6.06],['Beratena Agrahara','ಬೆರಟೇನ ಅಗ್ರಹಾರ',7.1]]},
@@ -838,7 +838,7 @@ addEventListener('resize',resize);resize();
 
 reset();warm();
 new MutationObserver(()=>{if($('over').hidden)return;
-  const won=!$('stars').hidden,where=route?`${route.from} to ${route.to}`:'the endless ride';
+  const won=!$('stars').hidden,where=route?`${route.from} to ${route.to}`:'a long drive';
   $('share').href='https://wa.me/?text='+encodeURIComponent((won?`I made it from ${where} in Rickshaw Rush 3D! ${$('stars').textContent} Score ${score}.`:`I scored ${score} on ${where} in Rickshaw Rush 3D.`)+' Can you beat me? '+location.href.split(/[?#]/)[0]);
 }).observe($('over'),{attributes:true,attributeFilter:['hidden']});
 let last=performance.now(),slowSum=0,slowN=0;
