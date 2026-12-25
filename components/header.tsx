@@ -21,6 +21,7 @@ export function Header() {
           {sections.map(({ id, label }) => (
             <a key={id} href={`${home}#${id}`} className="nav-link">{label}</a>
           ))}
+          <a href="/games/rickshaw-rush/" className="nav-link text-[#ffc93c]">Play</a>
           <Link href="/about/" className="nav-link">About</Link>
           <a href="#contact" className="nav-link">Contact</a>
         </nav>
