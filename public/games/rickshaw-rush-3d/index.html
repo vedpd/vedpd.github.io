@@ -99,7 +99,7 @@ body.play #mapBox{width:92px;border-width:2px;opacity:.82}body.play #bars{bottom
 
 <div class="ov" id="start">
   <div class="panel wide">
-    <span class="tag">Version 1.5</span>
+    <span class="tag">Version 1.6</span>
     <h2>Where to, boss?</h2>
     <div id="routes" class="routes"></div>
     <div class="seg" role="group" aria-label="Time of day"><button id="tRush" type="button">9 AM rush</button><button id="tNight" type="button">11 PM night</button></div>
@@ -136,34 +136,31 @@ let best=0;try{best=+localStorage.getItem('rr3d-best')||0}catch(e){}
 let adPlaying=false,tempoSpeed=270;
 
 let ac=null;
-// iOS stops the audio engine when you leave the page (another app, a call, screen lock) and may never really
-// restart it, even though it says 'running'. So after any absence, build a fresh one on the next tap.
-let acStale=false,acSeen=-1,acFrozen=0;
-function acLeft(){if(ac){acStale=true;try{ac.suspend().catch(()=>{})}catch(e){}}}
+// iOS stops the audio engine when you leave the page (another app, a call, screen lock) and may not really restart it.
+// So: close the engine completely on leaving, and start a brand new one on the tap that brings the game back.
+let acSeen=-1,acFrozen=0,wakeEl=null;
+function acLeft(){if(!ac)return;musicStop();const old=ac;ac=null;noiseBuf=null;acFrozen=0;acSeen=-1;try{old.close().catch(()=>{})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)acLeft()});addEventListener('pagehide',acLeft);
-setInterval(()=>{if(!ac||!mTimer||document.hidden)return;acFrozen=ac.currentTime===acSeen?acFrozen+1:0;acSeen=ac.currentTime;if(acFrozen>=2)acStale=true},400);
-function ensureAC(){
-  if(ac&&acStale&&!document.hidden){const old=ac;ac=null;noiseBuf=null;acStale=false;acFrozen=0;acSeen=-1;try{old.close().catch(()=>{})}catch(e){}
-    try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}}
-  try{
-    // iOS: play game audio even when the phone's ring/silent switch is on silent (Safari 16.4+).
-    if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';
-  }catch(e){}
-  try{
-    if(!ac){
-      ac=new (window.AudioContext||window.webkitAudioContext)();
-      // iOS unlock: a silent buffer started inside the first tap.
-      const b=ac.createBuffer(1,1,22050),src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0);
-    }
-    if(ac.state!=='running')ac.resume();
-  }catch(e){}
-  return ac;
+const tapped=()=>!navigator.userActivation||navigator.userActivation.isActive;     // a swipe does not count as a tap on iOS
+function wakeSession(){                                                            // a short silent clip makes iOS hand the speaker back to this page
+  try{if(!wakeEl){const n=1600,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};
+      w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);
+      wakeEl=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));wakeEl.setAttribute('playsinline','')}
+    wakeEl.currentTime=0;const q=wakeEl.play();if(q)q.catch(()=>{})}catch(e){}
 }
-// iOS can leave audio 'suspended' or 'interrupted' (calls, app switch, iframes): wake it on every touch or key.
+function acNew(){
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}   // sound even with the silent switch on
+  wakeSession();
+  ac=new (window.AudioContext||window.webkitAudioContext)();acFrozen=0;acSeen=-1;
+  const b=ac.createBuffer(1,1,22050),src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0);
+}
+const acWake=()=>{if(ac&&ac.state!=='running'){try{ac.resume().catch(()=>{})}catch(e){}}};
+function ensureAC(){try{if(!ac&&!document.hidden)acNew();acWake()}catch(e){}return ac}
+// while music should be playing, check that the audio clock really moves; if not, keep nudging it
+setInterval(()=>{if(!ac||!mTimer||document.hidden)return;acFrozen=ac.currentTime===acSeen?acFrozen+1:0;acSeen=ac.currentTime;if(acFrozen)acWake()},250);
 for(const ev of['pointerdown','touchend','keydown','click'])addEventListener(ev,()=>{
   if(!ac||adPlaying)return;
-  if(acStale&&mTimer&&ev!=='pointerdown'){musicStop();musicStart()}
-  else if(!acStale&&ac.state!=='running'){try{ac.resume().catch(()=>{})}catch(e){}}
+  if(acFrozen>=3&&mTimer&&ev!=='pointerdown'&&tapped()){acLeft();musicStart()}else acWake();
 },{passive:true,capture:true});
 
 // ---- music 3D: original bhangra-pop loop in D mixolydian; layers build up as the auto speeds up ----
@@ -406,11 +403,21 @@ const glow=(tex,color,opacity)=>new THREE.MeshBasicMaterial({map:tex,color,opaci
 const beamTex=canvasTex(128,256,(x,W,H)=>{const im=x.createImageData(W,H);for(let j=0;j<H;j++)for(let i=0;i<W;i++){   // bottom = lamp, top = far end
     const f=1-j/H,half=.1+.36*Math.pow(f,.8),d=Math.abs(i/W-.5)/half,a=Math.max(0,1-d*d)*Math.min(1,f*14)*Math.pow(1-f,.8),k=(j*W+i)*4;im.data[k]=im.data[k+1]=im.data[k+2]=255*a;im.data[k+3]=255}x.putImageData(im,0,0)});
 const poolTex=canvasTex(128,128,(x)=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#fff');g.addColorStop(.35,'#888');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,128,128)});
-const beamM=glow(beamTex,0xffdf94,1),carBeamM=glow(beamTex,0xfff4d8,.4),poolM=glow(poolTex,0xffc874,.3),dotM=glow(poolTex,0xfff2cc,1);
+const beamM=glow(beamTex,0xffdf94,1),carBeamM=glow(beamTex,0xfff4d8,.4),poolM=glow(poolTex,0xffb653,.62),dotM=glow(poolTex,0xfff2cc,1);
 const haloM=glow(poolTex,0xffd98a,.75);
 const nightMats=[haloM,beamM,carBeamM,poolM,dotM];
 function flat(w,l,m,x,z,flip){const p=new THREE.Mesh(geo(`f${w},${l}`,()=>new THREE.PlaneGeometry(w,l,1,10)),m);p.rotation.x=-Math.PI/2;if(flip)p.rotation.z=Math.PI;p.position.set(x,.07,z);p.renderOrder=2;return p}
-function poleAt(x,s){const g=new THREE.Group();g.add(box(.16,7,.16,0x8d9094,x,3.5,0));g.add(box(1.8,.1,.12,0x8d9094,x-s*.8,6.9,0));const l=new THREE.Mesh(geo('lamp',()=>new THREE.BoxGeometry(.7,.12,.3)),lampM);l.position.set(x-s*1.5,6.8,0);g.add(l);g.add(flat(8,9,poolM,x-s*2.6,0));
+// a street lamp: post at x, arm reaching over the road, and at night a glowing head, a cone of light and a pool below
+const coneTex=canvasTex(4,128,(x,W,H)=>{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fff');g.addColorStop(.25,'#777');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,W,H)});
+const coneM=glow(coneTex,0xffc061,.3);coneM.side=THREE.DoubleSide;nightMats.push(coneM);
+function lampAt(x,arms,post=true){
+  const g=new THREE.Group();if(post)g.add(box(.2,7.4,.2,0x7d8187,x,3.7,0));
+  for(const a of arms){const hx=x+a;g.add(box(Math.abs(a),.12,.14,0x7d8187,x+a/2,7.3,0));
+    const l=new THREE.Mesh(geo('lamp2',()=>new THREE.BoxGeometry(1,.16,.42)),lampM);l.position.set(hx,7.2,0);g.add(l);
+    const c=new THREE.Mesh(geo('cone',()=>new THREE.CylinderGeometry(.25,2.9,7,18,4,true)),coneM);c.position.set(hx,3.6,0);c.renderOrder=3;g.add(c);
+    g.add(plane(2.6,2.6,dotM,hx,7.15,.25));g.add(flat(9.5,12,poolM,hx,0))}
+  return g}
+function poleAt(x,s){const g=new THREE.Group();g.add(box(.16,7,.16,0x8d9094,x,3.5,0));
   for(let i=0;i<3;i++)g.add(box(.035,.035,15,0x1b1b1b,x+s*(.1+i*.22),6.1+i*.22,-7.5));return g}                              // sagging-city cables
 const SKIN=[0x8a5a3c,0x6f4630,0xa87450],CLOTH=[0xd84343,0x2f6fb3,0xf2c94c,0x3f8f5b,0xf5f5f0,0x8c3f8f,0xe07a2f];
 function person(x){const g=new THREE.Group(),c=pick1(CLOTH);g.add(box(.34,.75,.24,pick1([0x2b3447,0x4a4038,0x20252b]),0,.55,0));g.add(box(.44,.65,.28,c,0,1.22,0));const h=new THREE.Mesh(geo('head',()=>new THREE.SphereGeometry(.16,8,6)),mat(pick1(SKIN)));h.position.y=1.72;g.add(h);g.position.x=x;return g}
@@ -446,6 +453,9 @@ function buildDecor(rt){
     }
   }
   for(let z=0;z<SPAN;z+=15){add(poleAt(-HALF-2.8,-1),-z-4);if(metro.visible)add(pillar(),-z-9);else{const t=treeAt(MX,.55);add(t,-z-9)}}
+  for(let k=0;k<3;k++){                                   // lamps every 17.5 m, left and right by turns
+    add(lampAt(-HALF-.75,[2.6]),-k*35-6);
+    add(metro.visible?lampAt(MX-.6,[-2.6],false):lampAt(MX,[-2.9,2.9]),metro.visible?-(9+30*k):-k*35-23.5)}
   for(let k=0;k<9;k++){const z=-k*11.6-rnd(0,6);if(k%3===1)add(stallAt(-HALF-1.9),z);else if(k%3===2){for(let q=0;q<3;q++){const sc=scooter(-HALF-1.3,false);sc.rotation.y=Math.PI/2+.25;add(sc,z-q*.95)}}else add(person(-HALF-rnd(.9,2.2)),z)}
   for(let k=0;k<5;k++)add(treeAt(-HALF-.9,rnd(.8,1.05)),-k*21-13);
   // oncoming traffic on the other carriageway
