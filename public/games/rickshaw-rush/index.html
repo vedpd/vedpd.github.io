@@ -196,7 +196,15 @@ const ro=new ResizeObserver(fit);ro.observe($('stage'));
 
 // audio
 let ac=null;
+// iOS stops the audio engine when you leave the page (another app, a call, screen lock) and may never really
+// restart it, even though it says 'running'. So after any absence, build a fresh one on the next tap.
+let acStale=false,acSeen=-1,acFrozen=0;
+function acLeft(){if(ac){acStale=true;try{ac.suspend().catch(()=>{})}catch(e){}}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)acLeft()});addEventListener('pagehide',acLeft);
+setInterval(()=>{if(!ac||!mTimer||document.hidden)return;acFrozen=ac.currentTime===acSeen?acFrozen+1:0;acSeen=ac.currentTime;if(acFrozen>=2)acStale=true},400);
 function ensureAC(){
+  if(ac&&acStale&&!document.hidden){const old=ac;ac=null;noiseBuf=null;acStale=false;acFrozen=0;acSeen=-1;try{old.close().catch(()=>{})}catch(e){}
+    try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}}
   try{
     // iOS: play game audio even when the phone's ring/silent switch is on silent (Safari 16.4+).
     if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';
@@ -212,7 +220,11 @@ function ensureAC(){
   return ac;
 }
 // iOS can leave audio 'suspended' or 'interrupted' (calls, app switch, iframes): wake it on every touch or key.
-for(const ev of['pointerdown','touchend','keydown'])addEventListener(ev,()=>{if(ac&&ac.state!=='running'&&!adPlaying){try{ac.resume()}catch(e){}}},{passive:true,capture:true});
+for(const ev of['pointerdown','touchend','keydown','click'])addEventListener(ev,()=>{
+  if(!ac||adPlaying)return;
+  if(acStale&&mTimer&&ev!=='pointerdown'){musicStop();musicStart()}
+  else if(!acStale&&ac.state!=='running'){try{ac.resume().catch(()=>{})}catch(e){}}
+},{passive:true,capture:true});
 
 // ---- music: original desi-arcade loop (D major pentatonic, tabla-style beat) ----
 let musicOn=true;try{musicOn=localStorage.getItem('rr-music')!=='0'}catch(e){}
