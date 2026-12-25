@@ -677,7 +677,7 @@ function drawMap(){
   const e=r.pts[r.pts.length-1];c.beginPath();c.arc(X(e[0]),Y(e[1]),12,0,7);c.fillStyle='#d93025';c.fill();c.beginPath();c.arc(X(e[0]),Y(e[1]),5,0,7);c.fillStyle='#fff';c.fill();
   c.save();c.translate(X(me.x),Y(me.y));c.rotate(me.h);c.beginPath();c.moveTo(0,-20);c.lineTo(14,14);c.lineTo(0,6);c.lineTo(-14,14);c.closePath();c.fillStyle='#1f9d55';c.fill();c.lineWidth=4;c.strokeStyle='#fff';c.stroke();c.restore();
 }
-function hopHintActive(){return tut&&run&&P.y<=0&&objs.some(o=>SIZE[o.type].jump&&!o.cleared&&o.lane===P.lane&&o.z>-26&&o.z<-3)}
+function hopHintActive(){return tut&&run&&P.y<=0&&objs.some(o=>!o.deco&&SIZE[o.type].jump&&!o.cleared&&o.lane===P.lane&&o.z>-26&&o.z<-3)}
 function setHint(t){const h=$('hint');if(t){h.textContent=t;h.hidden=false}else h.hidden=true}
 
 function update(dt){
