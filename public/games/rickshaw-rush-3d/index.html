@@ -71,6 +71,13 @@ li{padding:3px 0}
 #hint{position:fixed;left:50%;top:38%;transform:translateX(-50%);background:#1b1b1be6;color:var(--yel);font-weight:800;font-size:18px;padding:10px 20px;border-radius:24px;white-space:nowrap;pointer-events:none}
 #hint[hidden]{display:none}
 body:has(#start:not([hidden])) header{display:none}   /* the menu card carries the name */
+#say{position:fixed;left:0;top:0;max-width:min(62vw,250px);background:#fffdf5;color:var(--ink);border:3px solid var(--ink);border-radius:16px;padding:6px 12px 7px;font-weight:700;font-size:15px;line-height:1.25;text-align:center;pointer-events:none;will-change:transform}
+#say[hidden]{display:none}#say small{display:block;font-size:11px;font-weight:700;color:#9a3412}
+#say::before{content:'';position:absolute;left:50%;top:-10px;width:14px;height:14px;margin-left:-7px;background:#fffdf5;border:solid var(--ink);border-width:3px 0 0 3px;transform:rotate(45deg)}
+#say.side::before{left:-10px;top:50%;margin:-7px 0 0;border-width:0 0 3px 3px}
+#say.left::before{left:auto;right:-10px;top:50%;margin:-7px 0 0;border-width:3px 3px 0 0}
+#say.pop{animation:pop .22s ease-out}@keyframes pop{from{opacity:0}40%{opacity:1}}
+#quote{font-weight:700;background:#ffefc2;border-radius:12px;padding:8px 12px}
 /* while driving: only score, chai and distance; the rest waits in the pause card */
 body.play h1,body.play #mus,body.play #mapBox span{display:none}
 body.play header{padding:10px 12px}body.play .hud{gap:6px}
@@ -95,12 +102,13 @@ body.play #mapBox{width:92px;border-width:2px;opacity:.82}body.play #bars{bottom
 <div id="bars"><i id="shieldBar" style="background:#4fc3ff;width:0"></i><i id="magBar" style="background:var(--pink);width:0"></i></div>
 <div id="route" hidden><div id="routeTxt"></div><div class="bar"><i id="routeFill"></i></div></div>
 <div id="mapBox" hidden><canvas id="map" width="264" height="264" role="img" aria-label="Map of your route"></canvas><span>© OpenStreetMap</span></div>
+<div id="say" hidden><small></small><span></span></div>
 <div id="hint" hidden></div>
 <button id="pause" class="sm" hidden aria-label="Pause">II</button>
 
 <div class="ov" id="start">
   <div class="panel wide">
-    <span class="tag">Rickshaw Rush 3D · v1.9</span>
+    <span class="tag">Rickshaw Rush 3D · v2.0</span>
     <h2>Where to, boss?</h2>
     <div id="routes" class="routes"></div>
     <div class="seg" role="group" aria-label="Time of day"><button id="tRush" type="button">9 AM rush</button><button id="tNight" type="button">11 PM night</button></div>
@@ -115,6 +123,7 @@ body.play #mapBox{width:92px;border-width:2px;opacity:.82}body.play #bars{bottom
     <div class="big" id="final">0</div>
     <p class="stars" id="stars" hidden></p>
     <p id="stats"></p>
+    <p id="quote"></p>
     <button id="again">Play again</button><button id="menuBtn" class="sm" type="button">Change route</button>
     <p><a id="share" target="_blank" rel="noopener" style="display:inline-block;padding:10px;font-weight:800;color:#14713d">Share your score on WhatsApp</a></p>
   </div>
@@ -644,6 +653,56 @@ const lamp=new THREE.SpotLight(0xffe6ad,2.6,60,.34,.7,1);lamp.position.set(0,1.5
 renderMenu();applyTime();buildDecor(ROUTES[pick]);
 const P={lane:1,x:0,y:0,vy:0,roll:0};
 
+// ================= the passenger: one of three, different every ride =================
+const PAX=[
+ {n:'Kamala Aunty',skin:0xb9825a,hair:0x2a2023,top:0xc2185b,bun:true,hz:430,L:{
+  start:['Bhaiya, meter se chalna!','Aaram se beta, jaldi nahi hai.'],chai:['Adrak wali hai na?','Ek mere liye bhi!'],hop:['Haaye! Meri kamar!','Arre dheere, bhaiya!'],cow:['Gaay mata ko pranaam!','Dekh ke, gaay hai!'],bus:['Bach gaye, bhagwan!','Bus se door raho beta!'],car:['Itni jagah thi kya?','Side do, side!'],
+  helmet:['Shabaash, safety first!'],magnet:['Saari chai idhar aa rahi hai!'],saved:['Helmet ne bacha liya!'],mark:['{m} aa gaya? Itni jaldi?'],idle:['Pehle yahan sirf ped the.','Khaana khaya tumne?','AC nahi hai kya isme?'],night:['Itni raat ko itna traffic?','Thand lag rahi hai, dheere chalo.'],crash:['Maine kaha tha na, dheere!','Ab meter band karo.'],finish:['Beta, paanch star tumko!']}},
+ {n:'Rohan, techie',skin:0xa06c48,hair:0x1c1a1a,top:0x2f6fb3,specs:true,hz:210,L:{
+  start:['Standup 10 minute mein hai!','Bhaiya, fastest route lena.'],chai:['Yehi asli deployment hai.','Chai se hi code chalta hai.'],hop:['Pothole is not a bug, feature hai.','Laptop! Mera laptop!'],cow:['Gaay ka right of way hai.','Isko bhi WFH chahiye.'],bus:['Itna close to deadline bhi nahi tha!','Bus factor yaad aa gaya.'],car:['Lane change approved!','Merge conflict hote hote bacha.'],
+  helmet:['Backup le liya. Smart!'],magnet:['Chai ka auto-scaling!'],saved:['Rollback successful!'],mark:['{m} cross! Sprint pe hain.'],idle:['Main mute pe hoon, bolo.','Bas 5 minute mein pahunch raha hoon.','Network gaya... aa gaya.'],night:['Production release tha, isliye late.','Raat ko hi sadak khaali milti hai.'],crash:['Production down!','Manager ko kya bolun ab?'],finish:['On time! Pehli baar!']}},
+ {n:'Meera, college',skin:0xc08a62,hair:0x3a1f1a,top:0xf2b705,long:true,hz:350,L:{
+  start:['Chalo bhaiya, gaana bajao!','Reel bana rahi hoon, smooth chalana!'],chai:['Chai break! Best driver!','Ek aur, ek aur!'],hop:['Wooohoo! Phir se!','Roller coaster free mein!'],cow:['Hi gaay! So cute!','Selfie leni thi uske saath!'],bus:['OMG, bach gaye!','Itna paas se? Kya driving!'],car:['Overtake king!','Bye bye, car!'],
+  helmet:['Helmet look mast hai!'],magnet:['Chai party!'],saved:['Phew! Dil ruk gaya tha.'],mark:['{m}! Yahan ka dosa best hai.'],idle:['Attendance short hai meri.','Window seat hi best seat hai.','Bhaiya, volume badhao na!'],night:['Night drive ka alag hi maza hai!','Lights dekho, kitni sundar!'],crash:['Story mein daal dun kya?','Phir se chalein? Please!'],finish:['Best ride ever!']}}
+];
+const pax=new THREE.Group();auto.userData.body.add(pax);let who=PAX[0],paxOut=0,paxTalk=0,sayT=0,sayCool=0,idleT=8,markSeen=0,lastSaid='';
+function dressPax(){
+  while(pax.children.length)pax.remove(pax.children[0]);const p=who,ball=geo('ph',()=>new THREE.SphereGeometry(.33,16,12)),put=(m,x,y,z)=>{m.position.set(x,y,z);pax.add(m);return m};
+  put(new THREE.Mesh(ball,mat(p.skin)),0,0,0);
+  const h=put(new THREE.Mesh(geo('pc',()=>new THREE.SphereGeometry(.36,16,10,0,Math.PI*2,0,Math.PI*.5)),mat(p.hair)),0,.03,-.03);h.rotation.x=-.35;
+  if(p.bun)put(new THREE.Mesh(geo('pb',()=>new THREE.SphereGeometry(.16,10,8)),mat(p.hair)),0,.38,-.12);
+  if(p.long){put(box(.16,.55,.2,p.hair),-.3,-.2,-.06);put(box(.16,.55,.2,p.hair),.3,-.2,-.06)}
+  for(const s of[-1,1]){put(box(.07,.09,.04,0x111111),s*.12,.02,.31);if(p.specs){put(box(.2,.03,.03,0x111111),s*.12,.1,.34);put(box(.2,.03,.03,0x111111),s*.12,-.06,.34);put(box(.03,.18,.03,0x111111),s*.22,.02,.33)}}
+  if(p.bun)put(box(.05,.05,.03,0xb3121b),0,.16,.31);
+  pax.userData.mouth=put(box(.14,.05,.04,0x7a1f1f),0,-.14,.3);
+  put(box(.6,.5,.4,p.top),0,-.55,-.05);
+  const arm=new THREE.Group();arm.add(box(.13,.5,.13,p.top,0,.25,0));arm.add(box(.15,.15,.15,p.skin,0,.55,0));arm.position.set(.32,-.4,.05);pax.add(arm);pax.userData.arm=arm;
+}
+const sayEl=$('say'),v3=new THREE.Vector3();
+function line(k,m){const l=who.L[k];if(!l)return'';let t=pick1(l);if(l.length>1)while(t===lastSaid)t=pick1(l);lastSaid=t;return t.replace('{m}',m||'')}
+function say(k,force,m){
+  if(!run||(!force&&(sayCool>0||sayT>0)))return;const t=line(k,m);if(!t)return;
+  sayEl.children[0].textContent=who.n;sayEl.children[1].textContent=t;sayEl.hidden=false;sayEl.classList.remove('pop');void sayEl.offsetWidth;sayEl.classList.add('pop');
+  sayT=1.5+t.length*.035;sayCool=sayT+1.6;paxTalk=Math.min(1.3,t.length*.045);idleT=9+Math.random()*5;babble(t.length);
+}
+function babble(n){if(adPlaying||!ensureAC())return;const t=ac.currentTime+.02,c=Math.min(9,3+(n/5|0));for(let i=0;i<c;i++){const f=who.hz*(1+(Math.random()-.4)*.5);tone(t+i*.095,'triangle',f,f*(.8+Math.random()*.5),.1,.012,.06,ac.destination)}}
+function hush(){sayT=sayCool=0;sayEl.hidden=true;paxTalk=0}
+function paxTick(dt){
+  sayCool=Math.max(0,sayCool-dt);paxTalk=Math.max(0,paxTalk-dt);if(sayT>0&&(sayT-=dt)<=0)sayEl.hidden=true;
+  idleT-=dt;if(idleT<=0)say(night&&Math.random()<.5?'night':'idle');
+  if(route)while(markSeen<route.marks.length&&dist>=route.marks[markSeen][2]*KM){say('mark',sayT<=0,route.marks[markSeen][0]);markSeen++}
+}
+function paxDraw(dt){
+  paxOut+=((sayT>0?1:0)-paxOut)*Math.min(1,dt*10);
+  const side=P.lane===2?-1:1,b=Math.sin(elapsed*9)*.04*(paxTalk>0?1:0);
+  pax.position.set(side*(.35+paxOut*.78),1.55+b,1.0+paxOut*.35);pax.rotation.set(0,-side*.15,-side*paxOut*.28);pax.visible=paxOut>.04;
+  pax.userData.mouth.scale.y=paxTalk>0?1+2.2*Math.abs(Math.sin(elapsed*21)):.7;pax.userData.arm.rotation.z=-.5-Math.sin(elapsed*11)*.45*(sayT>0?1:0);
+  if(!sayEl.hidden){                                    // phone: under the auto; wide screens: beside it, so the road ahead stays clear
+    const wide=cam.aspect>=.85;v3.set(P.x+(wide?1.9*(P.lane===2?-1:1):0),wide?1.5:0,1.7).project(cam);
+    const w=sayEl.offsetWidth,hh=sayEl.offsetHeight,X=(v3.x+1)/2*innerWidth,Y=(1-v3.y)/2*innerHeight,x=wide?(P.lane===2?X-w-10:X+10):Math.max(8,Math.min(innerWidth-w-8,X-w/2)),y=wide?Y-hh/2:Math.min(innerHeight-hh-140,Y+16);
+    sayEl.classList.toggle('side',wide&&P.lane!==2);sayEl.classList.toggle('left',wide&&P.lane===2);sayEl.style.transform=`translate(${x|0}px,${y|0}px)`}
+}
+
 // ================= state =================
 let run=false,paused=false,objs=[],speed,dist,chai,score,nextRow,shield,magnet,near,shake,elapsed,t0,tutSpawned,praise;
 let tut=true;try{tut=localStorage.getItem('rr3d-tut')!=='1'}catch(e){}
@@ -700,10 +759,11 @@ cvEl.addEventListener('pointermove',e=>{if(sw||!st)return;const dx=e.clientX-sx,
   if(Math.abs(dx)>28&&Math.abs(dx)>Math.abs(dy)){move(dx>0?1:-1);sw=true}else if(dy<-28&&Math.abs(dy)>Math.abs(dx)){hop();sw=true}});
 cvEl.addEventListener('pointerup',e=>{if(!sw&&st&&performance.now()-st<300){const x=e.clientX/innerWidth;if(x<1/3)move(-1);else if(x>2/3)move(1);else hop()}st=0});
 
-function startRun(){reset();$('start').hidden=true;$('over').hidden=true;$('pause').hidden=false;run=true;paused=false;beep(440,.1);musicStop();musicStart();t0=performance.now()}
+function startRun(){reset();$('start').hidden=true;$('over').hidden=true;$('pause').hidden=false;run=true;paused=false;beep(440,.1);musicStop();musicStart();t0=performance.now();
+  who=pick1(PAX.filter(p=>p!==who));dressPax();hush();markSeen=0;idleT=9;setTimeout(()=>say('start'),900)}
 $('go').onclick=startRun;$('again').onclick=startRun;
 $('menuBtn').onclick=()=>{$('over').hidden=true;renderMenu();$('start').hidden=false};
-function togglePause(){if(!run)return;paused=!paused;$('paused').hidden=!paused;if(paused){musicStop();pauseInfo()}else{musicStart();t0=performance.now()}}
+function togglePause(){if(!run)return;paused=!paused;$('paused').hidden=!paused;if(paused){musicStop();pauseInfo();hush()}else{musicStart();t0=performance.now()}}
 function pauseInfo(){
   $('pinfo').textContent=`Score ${score||0} · ${chai||0} chai`;
   const n=route&&route.marks.find(m=>m[2]*KM>dist);
@@ -717,18 +777,18 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&run&&!paus
 // ================= gameplay =================
 const MSG={car:'Bumper to bumper!',cow:'Holy cow!',bus:'The bus won!',hole:'The pothole got you!',cone:'Cone crash!'};
 function crash(o){
-  if(shield>0){shield=0;drop(o);o.dead=true;beep(200,.2,'square',.06);buzz(60);shake=.3;return false}
-  run=false;shake=.5;buzz([80,40,120]);beep(120,.4,'sawtooth',.08);musicStop();setTimeout(sadRiff,250);
+  if(shield>0){shield=0;drop(o);o.dead=true;beep(200,.2,'square',.06);buzz(60);shake=.3;say('saved',1);return false}
+  hush();const last=line('crash');run=false;shake=.5;buzz([80,40,120]);beep(120,.4,'sawtooth',.08);musicStop();setTimeout(sadRiff,250);
   score=Math.floor(dist)+chai*10+near*5;
   if(score>best){best=score;try{localStorage.setItem('rr3d-best',best)}catch(e){}}
   const left=route?Math.max(0,(routeLen-dist)/KM).toFixed(1):0;
-  setTimeout(()=>{$('msg').textContent=MSG[o.type]||'Oops!';$('final').textContent=score;$('stars').hidden=true;
+  setTimeout(()=>{$('msg').textContent=MSG[o.type]||'Oops!';$('final').textContent=score;$('stars').hidden=true;$('quote').textContent=`${who.n}: “${last}”`;
     $('stats').textContent=route?`${left<route.km*.25?'So close! ':''}${left} km left to ${route.to} · ${chai} chai`:`${Math.floor(dist)} m · ${chai} chai · ${near} close calls · Best ${best}`;
     $('over').hidden=false;$('pause').hidden=true;$('again').focus()},700);
   return true;
 }
 function finish(){
-  run=false;musicStop();buzz(40);
+  hush();const last=line('finish');run=false;musicStop();buzz(40);
   const t=ac?ac.currentTime+.02:0;
   if(ac&&musicOn)[0,4,7,12,7,12,16,19].forEach((n,i)=>tone(t+i*.09,'square',N(n),0,.07,.004,i===7?.5:.1,ac.destination));
   score=Math.floor(dist)+chai*10+near*5+500;
@@ -737,7 +797,7 @@ function finish(){
   if(score>best){best=score;try{localStorage.setItem('rr3d-best',best)}catch(e){}}
   const mm=Math.floor(runTime/60),ss=String(Math.floor(runTime%60)).padStart(2,'0');
   setTimeout(()=>{
-    $('msg').textContent=`Reached ${route.to}!`;$('final').textContent=score;
+    $('msg').textContent=`Reached ${route.to}!`;$('quote').textContent=`${who.n}: “${last}”`;$('final').textContent=score;
     $('stars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);$('stars').hidden=false;
     $('stats').textContent=`${mm}:${ss} · ${chai} of ${chaiSpawned} chai · ${near} close calls${stars<3?' · Collect more chai for 3 stars':''}`;
     $('over').hidden=false;$('pause').hidden=true;$('route').hidden=true;renderMenu();$('again').focus();
@@ -769,6 +829,7 @@ function setHint(t){const h=$('hint');if(seen.hint===t)return;seen.hint=t;if(t){
 
 function update(dt){
   elapsed+=dt;praise=Math.max(0,praise-dt);
+  paxTick(dt);
   if(hopHintActive())dt*=.55;
   speed=Math.min(40,speed+.32*dt);tempoSpeed=270+(speed-15)*18;
   const dz=speed*dt;dist+=dz;
@@ -795,12 +856,12 @@ function update(dt){
     if(o.m.userData.spin){o.m.userData.spin.rotation.y+=dt*3;o.m.userData.spin.position.y=1+Math.sin(elapsed*5+o.z)*.12}
     const h=SIZE[o.type].h,overZ=Math.abs(o.z)<h+1.25,same=Math.abs(o.m.position.x-P.x)<1.3;
     if(overZ&&same){
-      if(o.type==='chai'){o.dead=true;drop(o);chai++;chaiNote()}
-      else if(o.type==='helmet'){o.dead=true;drop(o);shield=8;powerArp()}
-      else if(o.type==='magnet'){o.dead=true;drop(o);magnet=8;powerArp()}
-      else if(SIZE[o.type].jump&&P.y>.45){if(!o.cleared){o.cleared=true;near++;whoop();if(tut){tut=false;praise=1.6;try{localStorage.setItem('rr3d-tut','1')}catch(e){}}}}
+      if(o.type==='chai'){o.dead=true;drop(o);chai++;chaiNote();if(chai%4===1)say('chai')}
+      else if(o.type==='helmet'){o.dead=true;drop(o);shield=8;powerArp();say('helmet',1)}
+      else if(o.type==='magnet'){o.dead=true;drop(o);magnet=8;powerArp();say('magnet',1)}
+      else if(SIZE[o.type].jump&&P.y>.45){if(!o.cleared){o.cleared=true;near++;whoop();say('hop');if(tut){tut=false;praise=1.6;try{localStorage.setItem('rr3d-tut','1')}catch(e){}}}}
       else if(crash(o))return;
-    }else if(!o.passed&&o.z>h+1.3&&!SIZE[o.type].jump&&!PICK.has(o.type)&&Math.abs(o.lane-P.lane)===1){o.passed=true;near++;whoop()}
+    }else if(!o.passed&&o.z>h+1.3&&!SIZE[o.type].jump&&!PICK.has(o.type)&&Math.abs(o.lane-P.lane)===1){o.passed=true;near++;whoop();say(o.type)}
   }
   objs=objs.filter(o=>{if(o.dead)return false;if(o.z>14){drop(o);if(tut&&!o.deco&&SIZE[o.type].jump){tut=false;try{localStorage.setItem('rr3d-tut','1')}catch(e){}}return false}return true});
   score=Math.floor(dist)+chai*10+near*5;
@@ -818,6 +879,7 @@ function place(){
   b.position.y+=run?Math.sin(elapsed*28)*.025:0;   // engine rattle
   auto.userData.shadow.scale.setScalar(1/(1+P.y*.25));auto.userData.shadow.scale.y*=1.5;
   auto.userData.bubble.visible=shield>0;
+  paxDraw(.016);
   const portrait=cam.aspect<.85;
   const cx=P.x*.55,sh=shake>0?(Math.random()-.5)*shake*.6:0;
   cam.position.set(cx+sh,(portrait?6.2:5.0)+sh,portrait?10.5:8.6);
@@ -837,6 +899,7 @@ function resize(){
 }
 addEventListener('resize',resize);resize();
 
+who=pick1(PAX);dressPax();
 reset();warm();
 new MutationObserver(()=>{if($('over').hidden)return;
   const won=!$('stars').hidden,where=route?`${route.from} to ${route.to}`:'a long drive';
